@@ -10,6 +10,7 @@
 #include "common/file_util.h"
 #include "common/time_util.h"
 #include "ui/app.h"
+#include "ui/date_picker.h"
 #include "ui/theme.h"
 
 namespace ticketing {
@@ -44,15 +45,27 @@ void LabeledInput(const char* label, const char* id, char* buffer,
   ImGui::EndGroup();
 }
 
-// 同一行放两个带标签的输入框，两者顶部对齐。
+// 带标签的日期时间输入框（"2026-11-05 19:00"），右侧有日历按钮。
+void LabeledDateTime(const char* label, const char* id, char* buffer,
+                     size_t size, float width, Time today) {
+  ImGui::BeginGroup();
+  ImGui::PushFont(nullptr, 13.0f);
+  Muted(label);
+  ImGui::PopFont();
+  DateField(id, "2026-11-05 19:00", buffer, size, width, today, true);
+  ImGui::EndGroup();
+}
+
+// 同一行放两个带标签的日期时间输入框，两者顶部对齐。
 void LabeledPair(const char* label_a, const char* id_a, char* buffer_a,
                  size_t size_a, const char* label_b, const char* id_b,
-                 char* buffer_b, size_t size_b, float width) {
-  const float y = ImGui::GetCursorPosY();
-  LabeledInput(label_a, id_a, buffer_a, size_a, width);
-  ImGui::SameLine();
-  ImGui::SetCursorPosY(y);
-  LabeledInput(label_b, id_b, buffer_b, size_b, width);
+                 char* buffer_b, size_t size_b, float width, Time today) {
+  // 不用 SameLine：同一行的文字会按输入框基线下移，标签就对不齐了。
+  const ImVec2 start = ImGui::GetCursorPos();
+  LabeledDateTime(label_a, id_a, buffer_a, size_a, width, today);
+  ImGui::SetCursorPos(
+      ImVec2(start.x + width + ImGui::GetStyle().ItemSpacing.x, start.y));
+  LabeledDateTime(label_b, id_b, buffer_b, size_b, width, today);
 }
 
 void RedText(const std::string& text) {
@@ -307,13 +320,14 @@ void App::DrawEdit(ImVec2 size) {
     const float field = (left - Px(80)) / 2;
     LabeledInput("地点", "##loc", form.location, sizeof(form.location),
                  left - Px(60));
-    LabeledPair("报名开放", "##open", form.reg_open, sizeof(form.reg_open),
-                "报名截止", "##close", form.reg_close, sizeof(form.reg_close),
-                field);
-    LabeledPair("活动开始", "##start", form.start, sizeof(form.start),
-                "活动结束", "##end", form.end, sizeof(form.end), field);
-    LabeledInput("检票开始（即退票截止）", "##checkin", form.checkin,
-                 sizeof(form.checkin), field);
+    const Time today = sys_->clock.Now();
+    LabeledPair("报名开放", "open", form.reg_open, sizeof(form.reg_open),
+                "报名截止", "close", form.reg_close, sizeof(form.reg_close),
+                field, today);
+    LabeledPair("活动开始", "start", form.start, sizeof(form.start),
+                "活动结束", "end", form.end, sizeof(form.end), field, today);
+    LabeledDateTime("检票开始（即退票截止）", "checkin", form.checkin,
+                    sizeof(form.checkin), field, today);
     if (ImGui::BeginTable("types", 3,
                           ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg)) {
       ImGui::TableSetupColumn("票种名称");
@@ -510,11 +524,13 @@ void App::DrawChangeRequest(const Activity& activity, float left) {
   const float field = (left - Px(70)) / 2;
   LabeledInput("地点", "##loc", change_.location, sizeof(change_.location),
                left - Px(50));
-  LabeledPair("活动开始", "##start", change_.start, sizeof(change_.start),
-              "活动结束", "##end", change_.end, sizeof(change_.end), field);
-  LabeledPair("报名截止", "##close", change_.reg_close,
-              sizeof(change_.reg_close), "检票开始", "##checkin",
-              change_.checkin, sizeof(change_.checkin), field);
+  const Time today = sys_->clock.Now();
+  LabeledPair("活动开始", "start", change_.start, sizeof(change_.start),
+              "活动结束", "end", change_.end, sizeof(change_.end), field,
+              today);
+  LabeledPair("报名截止", "close", change_.reg_close,
+              sizeof(change_.reg_close), "检票开始", "checkin",
+              change_.checkin, sizeof(change_.checkin), field, today);
   bool decreased = false;
   for (CapacityChange& item : change_.capacities) {
     const TicketType* type = sys_->store.FindTicketType(item.ticket_type_id);

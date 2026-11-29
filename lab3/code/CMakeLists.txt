@@ -53,6 +53,7 @@ add_executable(ticketing_app WIN32
   src/ui/screens_personal.cc
   src/ui/screens_manage.cc
   src/ui/theme.cc
+  src/ui/date_picker.cc
   src/ui/texture.cc
 )
 target_include_directories(ticketing_app PRIVATE src)

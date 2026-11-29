@@ -8,6 +8,7 @@
 
 #include "common/time_util.h"
 #include "ui/app.h"
+#include "ui/date_picker.h"
 #include "ui/theme.h"
 
 namespace ticketing {
@@ -282,15 +283,15 @@ void App::DrawPlaza(ImVec2 size) {
     }
   }
   ImGui::SameLine(0, Px(24));
-  ImGui::SetNextItemWidth(Px(120));
-  ImGui::InputTextWithHint("##from", "开始 2026-11-01", date_from_,
-                           sizeof(date_from_));
+  // 日期可以手动输入，也可以点右侧日历按钮选择。
+  const Time today = sys_->clock.Now();
+  DateField("from", "开始 2026-11-01", date_from_, sizeof(date_from_),
+            Px(150), today, false);
   ImGui::SameLine(0, Px(4));
   ImGui::TextUnformatted("至");
   ImGui::SameLine(0, Px(4));
-  ImGui::SetNextItemWidth(Px(120));
-  ImGui::InputTextWithHint("##to", "结束 2026-11-30", date_to_,
-                           sizeof(date_to_));
+  DateField("to", "结束 2026-11-30", date_to_, sizeof(date_to_), Px(150),
+            today, false);
   ImGui::SameLine(0, Px(10));
   const char* statuses[] = {"全部状态", "已发布", "已结束", "已取消"};
   ImGui::SetNextItemWidth(Px(110));

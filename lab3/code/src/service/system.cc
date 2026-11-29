@@ -70,12 +70,6 @@ SchedulerReport System::AdvanceClock(Time minutes) {
   return scheduler.RunDue();
 }
 
-void System::RewindClock(Time minutes) {
-  clock.Advance(-minutes);
-  store.data().clock_now = clock.Now();
-  store.MarkDirty();
-}
-
 void System::Seed() {
   // 演示数据全部通过业务接口写入，因此操作日志、消息和票券都是真实生成的。
   const Time demo_now = clock.Now();

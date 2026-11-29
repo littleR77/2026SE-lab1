@@ -480,21 +480,6 @@ void TestMessageDelete() {
   EXPECT(RemoveFile(path));
 }
 
-// 往回拨时间只改时钟，不运行调度、不撤销已发生的处理。
-void TestRewindClock() {
-  Fixture f;
-  f.Publish(1);
-  const Time start = f.sys.clock.Now();
-  f.sys.AdvanceClock(kMinutesPerDay * 5);
-  EXPECT(f.sys.store.FindActivity(f.activity)->status ==
-         ActivityStatus::kEnded);
-  f.sys.RewindClock(kMinutesPerDay * 5);
-  EXPECT(f.sys.clock.Now() == start);
-  EXPECT(f.sys.store.data().clock_now == start);
-  EXPECT(f.sys.store.FindActivity(f.activity)->status ==
-         ActivityStatus::kEnded);
-}
-
 void TestSeedData() {
   System sys(MakeTime(2026, 11, 1, 10, 0));
   sys.Seed();
@@ -545,7 +530,6 @@ int main() {
       {"收藏与统计", ticketing::TestFavoritesAndStats},
       {"数据保存与读取", ticketing::TestPersistence},
       {"删除已读消息", ticketing::TestMessageDelete},
-      {"模拟时间倒回", ticketing::TestRewindClock},
       {"演示数据", ticketing::TestSeedData},
   };
   for (const Case& c : cases) {

@@ -229,7 +229,7 @@ std::vector<TicketType*> Store::TicketTypesOf(Id session_id) {
   return result;
 }
 
-Status Store::Save(const std::string& path) {
+std::string Store::Serialize() const {
   std::string out = std::string(kFileHeader) + '\n';
   out += LineWriter("META").Int(data_.next_id).Int(data_.next_queue)
              .Int(data_.clock_now).Finish();
@@ -304,7 +304,11 @@ Status Store::Save(const std::string& path) {
                .Str(l.action).Str(l.target).Int(l.activity_id).Str(l.result)
                .Int(l.created_at).Finish();
   }
-  if (!WriteWholeFile(path, out)) {
+  return out;
+}
+
+Status Store::Save(const std::string& path) {
+  if (!WriteWholeFile(path, Serialize())) {
     return Status::Error("无法写入数据文件：" + path);
   }
   dirty_ = false;
@@ -321,6 +325,10 @@ Status Store::Load(const std::string& path) {
   if (!ReadWholeFile(path, &content)) {
     return Status::Error("数据文件不存在：" + path);
   }
+  return Parse(content);
+}
+
+Status Store::Parse(const std::string& content) {
   Data loaded;
   size_t start = 0;
   int line_number = 0;

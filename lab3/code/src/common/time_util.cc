@@ -2,6 +2,7 @@
 #include "common/time_util.h"
 
 #include <cstdio>
+#include <ctime>
 #include <string>
 
 namespace ticketing {
@@ -116,6 +117,12 @@ bool ParseTime(const std::string& text, Time* out) {
   if (check_month != month || check_day != day) return false;
   *out = MakeTime(year, month, day, hour, minute);
   return true;
+}
+
+Time ChinaNow() {
+  // time() 返回 UTC 秒数；Time 以“北京时间的墙上时间”计分钟。
+  const int64_t utc_seconds = static_cast<int64_t>(std::time(nullptr));
+  return (utc_seconds + 8 * 3600) / 60;
 }
 
 }  // namespace ticketing

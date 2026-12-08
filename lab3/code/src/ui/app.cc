@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <cstdio>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "common/file_util.h"
 #include "common/time_util.h"
 #include "ui/theme.h"
 
@@ -71,9 +73,51 @@ void Logo() {
 
 }  // namespace
 
-App::App(System* system) : sys_(system) {
+App::App(System* system, net::Connection* connection, bool live_clock)
+    : sys_(system), net_(connection), live_clock_(live_clock) {
   snprintf(account_, sizeof(account_), "%s", "alice");
   snprintf(password_, sizeof(password_), "%s", kDemoPassword);
+  if (net_ != nullptr) {
+    snprintf(server_, sizeof(server_), "%s", net_->address().c_str());
+  }
+}
+
+void App::Run(Op op, Done done) {
+  pending_ops_.emplace_back(std::move(op), std::move(done));
+}
+
+void App::RunPending() {
+  // done 里可能再登记新的操作，这些操作留到下一帧执行。
+  std::vector<std::pair<Op, Done>> ops;
+  ops.swap(pending_ops_);
+  for (const auto& [op, done] : ops) {
+    if (live_clock_) sys_->clock.Set(ChinaNow());
+    const Status status =
+        net_ == nullptr ? op() : net_->Commit(&sys_->store, op);
+    if (done) {
+      done(status);
+    } else {
+      ShowResult(status);
+    }
+  }
+}
+
+void App::SyncBegin() {
+  if (live_clock_) sys_->clock.Set(ChinaNow());
+  if (net_ != nullptr) {
+    // 只在帧开始时替换数据，这时界面还没有取任何指针。
+    if (net_->ApplyUpdates(&sys_->store) && actor_.user_id != 0 &&
+        sys_->store.FindUser(actor_.user_id) == nullptr) {
+      Logout();
+      ShowResult(Status::Error("账号已不存在，请重新登录"));
+    }
+    return;
+  }
+  // 单机运行时没有服务器代为处理截止、缺席等事件，自己每 10 秒处理一次。
+  if (live_clock_ && ImGui::GetTime() >= next_schedule_) {
+    next_schedule_ = ImGui::GetTime() + 10.0;
+    sys_->scheduler.RunDue();
+  }
 }
 
 void App::Go(Screen screen) {
@@ -165,8 +209,10 @@ void App::FavoriteStar(Id activity_id) {
   ImGui::PushStyleColor(ImGuiCol_Text, on ? ImVec4(0.95f, 0.66f, 0.05f, 1)
                                           : ImVec4(0.7f, 0.76f, 0.85f, 1));
   if (ImGui::Button(on ? "★" : "☆")) {
-    ShowResult(on ? sys_->favorites.Remove(actor_, activity_id)
-                  : sys_->favorites.Add(actor_, activity_id));
+    Run([this, on, activity_id] {
+      return on ? sys_->favorites.Remove(actor_, activity_id)
+                : sys_->favorites.Add(actor_, activity_id);
+    });
   }
   ImGui::PopStyleColor(3);
   ImGui::PopID();
@@ -234,44 +280,49 @@ void App::DrawNav(float width) {
     ImGui::SameLine(0, Px(4));
   }
 
-  // 右侧：模拟时钟（演示截止、检票和缺席规则）以及当前用户。
-  const std::string now = "模拟时间 " +
-                          FormatTime(sys_->clock.Now()).substr(5, 5) + " " +
-                          WeekdayName(sys_->clock.Now()) + " " +
-                          FormatTime(sys_->clock.Now()).substr(11);
-  const float right_width = Px(560);
-  ImGui::SetCursorPos(ImVec2(width - right_width, Px(18)));
-  ImGui::PushStyleColor(ImGuiCol_Text, ToneColor(Tone::kBlue));
-  ImGui::TextUnformatted(now.c_str());
-  ImGui::PopStyleColor();
-  ImGui::SameLine();
-  ImGui::SetCursorPosY(Px(13));
-  if (GhostButton("+1 小时")) {
-    const SchedulerReport r = sys_->AdvanceClock(kMinutesPerHour);
-    ShowResult(Status::Ok("时间推进 1 小时；候补失效 " +
-                          std::to_string(r.expired) + " 条，缺席 " +
-                          std::to_string(r.absent) + " 条，活动结束 " +
-                          std::to_string(r.ended) + " 个"));
-  }
-  ImGui::SameLine(0, Px(6));
-  if (GhostButton("+1 天")) {
-    const SchedulerReport r = sys_->AdvanceClock(kMinutesPerDay);
-    ShowResult(Status::Ok("时间推进 1 天；候补失效 " +
-                          std::to_string(r.expired) + " 条，缺席 " +
-                          std::to_string(r.absent) + " 条，活动结束 " +
-                          std::to_string(r.ended) + " 个"));
-  }
-  ImGui::SameLine(0, Px(16));
-  ImGui::SetCursorPosY(Px(19));
+  // 右侧：北京时间、在线状态和当前用户，宽度按内容计算后靠右放置。
+  const Time clock = sys_->clock.Now();
+  const std::string now = "北京时间 " + FormatTime(clock).substr(5, 5) + " " +
+                          WeekdayName(clock) + " " +
+                          FormatTime(clock).substr(11);
+  const bool online = net_ != nullptr && net_->connected();
+  const char* state = net_ == nullptr ? "" : online ? "● 在线" : "● 离线";
   const std::string who =
       actor_.user_id == 0
           ? std::string("游客")
           : sys_->accounts.NameOf(actor_.user_id) + " · " +
                 RoleName(actor_.role);
+  const char* exit_label = actor_.user_id == 0 ? "登录" : "退出";
+  const float button_width = ImGui::CalcTextSize(exit_label).x +
+                             ImGui::GetStyle().FramePadding.x * 2;
+  const float right_width =
+      ImGui::CalcTextSize(now.c_str()).x + Px(14) +
+      (net_ == nullptr ? 0.0f : ImGui::CalcTextSize(state).x + Px(16)) +
+      ImGui::CalcTextSize(who.c_str()).x + Px(10) + button_width + Px(20);
+  ImGui::SetCursorPos(ImVec2(width - right_width, Px(19)));
+  ImGui::PushStyleColor(ImGuiCol_Text, ToneColor(Tone::kBlue));
+  ImGui::TextUnformatted(now.c_str());
+  ImGui::PopStyleColor();
+  if (net_ != nullptr) {
+    ImGui::SameLine(0, Px(14));
+    ImGui::PushStyleColor(ImGuiCol_Text,
+                          ToneColor(online ? Tone::kGreen : Tone::kRed));
+    ImGui::TextUnformatted(state);
+    ImGui::PopStyleColor();
+    if (ImGui::IsItemHovered()) {
+      const std::string tip =
+          online ? "已连接服务器 " + net_->address()
+                 : "无法连接服务器 " + net_->address() + "：" +
+                       net_->last_error() +
+                       "。正在自动重试，修改暂时无法保存。";
+      ImGui::SetTooltip("%s", tip.c_str());
+    }
+  }
+  ImGui::SameLine(0, Px(16));
   ImGui::TextUnformatted(who.c_str());
   ImGui::SameLine(0, Px(10));
   ImGui::SetCursorPosY(Px(13));
-  if (GhostButton(actor_.user_id == 0 ? "登录" : "退出")) Logout();
+  if (GhostButton(exit_label)) Logout();
   EndCard();
 }
 
@@ -292,6 +343,7 @@ void App::DrawToast(ImVec2 size) {
 }
 
 void App::Frame(ImVec2 size) {
+  SyncBegin();
   DrawSky(ImGui::GetBackgroundDrawList(), ImVec2(0, 0), size);
   ImGui::SetNextWindowPos(ImVec2(0, 0));
   ImGui::SetNextWindowSize(size);
@@ -324,9 +376,20 @@ void App::Frame(ImVec2 size) {
   }
   DrawCancelDialog();
   ImGui::End();
+  RunPending();
   DrawToast(size);
-  const Status saved = sys_->Persist();
-  if (!saved.ok()) ShowResult(saved);
+  if (net_ == nullptr) {
+    const Status saved = sys_->Persist();
+    if (!saved.ok()) ShowResult(saved);
+  } else if (sys_->store.dirty()) {
+    // 正常情况下所有修改都经过 Run。万一有遗漏，也把它提交上去，
+    // 否则下次同步时会被服务器数据覆盖。
+    const Status status = net_->Commit(&sys_->store, [this] {
+      sys_->store.MarkDirty();
+      return Status::Ok();
+    });
+    if (!status.ok()) ShowResult(status);
+  }
 }
 
 }  // namespace ui

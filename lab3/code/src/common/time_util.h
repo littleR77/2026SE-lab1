@@ -1,6 +1,6 @@
 // Copyright 2026 R
-// 时间工具与模拟时钟。系统内所有“当前时间”都来自 Clock，
-// 这样演示和测试时可以推进时间，触发截止、检票和缺席等规则。
+// 时间工具与时钟。系统内所有“当前时间”都来自 Clock：
+// 在线运行时每帧设为北京时间，测试和截图时可以设为任意时间。
 #ifndef COMMON_TIME_UTIL_H_
 #define COMMON_TIME_UTIL_H_
 
@@ -27,7 +27,10 @@ const char* WeekdayName(Time time);
 // 格式或数值非法时返回 false，且不修改 *out。
 bool ParseTime(const std::string& text, Time* out);
 
-// 模拟时钟：保存当前时间，可以设置或推进。
+// 当前北京时间（UTC+8），与电脑所在时区无关。
+Time ChinaNow();
+
+// 时钟：保存当前时间，可以设置或推进。
 class Clock {
  public:
   explicit Clock(Time now) : now_(now) {}

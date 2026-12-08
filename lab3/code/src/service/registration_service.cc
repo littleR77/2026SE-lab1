@@ -210,7 +210,8 @@ int RegistrationService::PromoteWaiting(Id ticket_type_id) {
 }
 
 CancelImpact RegistrationService::CancelScope(Id activity_id, Id session_id,
-                                              Id ticket_type_id) {
+                                              Id ticket_type_id,
+                                              const std::string& reason) {
   CancelImpact impact;
   const Activity* activity = store_->FindActivity(activity_id);
   std::vector<Id> removed;
@@ -223,7 +224,8 @@ CancelImpact RegistrationService::CancelScope(Id activity_id, Id session_id,
     notifier_->Notify(reg.user_id, 0, "取消通知",
                       "你报名的《" + activity->title + "》" +
                           FormatShort(session->start_at) +
-                          " 场已被取消，相关票券已失效。",
+                          " 场已被取消，原因：" + reason +
+                          "。相关票券已失效。",
                       "cancel:" + std::to_string(reg.id));
     if (reg.status == RegStatus::kWaiting) {
       // 候补记录和候补凭证直接删除，不触发递补。

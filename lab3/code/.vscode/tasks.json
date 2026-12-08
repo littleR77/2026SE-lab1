@@ -9,6 +9,14 @@
       "problemMatcher": ["$gcc"]
     },
     {
+      "label": "运行服务器",
+      "type": "shell",
+      "command": "${workspaceFolder}/build/debug/ticketing_server.exe",
+      "dependsOn": "构建",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
       "label": "运行程序",
       "type": "shell",
       "command": "${workspaceFolder}/build/debug/ticketing_app.exe",

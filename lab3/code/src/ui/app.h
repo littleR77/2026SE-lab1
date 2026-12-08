@@ -1,15 +1,19 @@
 // Copyright 2026 R
 // 表现层：按实验二的 10 个界面组织，每帧根据当前角色和页面绘制界面，
 // 所有业务操作都调用 System 中的业务模块，界面本身不改数据。
+// 在线运行时，修改操作通过 net::Connection 提交到服务器（见 Run）。
 #ifndef UI_APP_H_
 #define UI_APP_H_
 
+#include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "common/status.h"
 #include "domain/model.h"
 #include "imgui/imgui.h"
+#include "net/connection.h"
 #include "service/system.h"
 
 namespace ticketing {
@@ -31,7 +35,10 @@ enum class Screen {
 
 class App {
  public:
-  explicit App(System* system);
+  // connection 为空表示单机运行（直接读写本地数据文件）。
+  // live_clock 为 true 时每帧把时钟设为北京时间；截图时为 false，
+  // 保持数据文件中保存的时间。
+  App(System* system, net::Connection* connection, bool live_clock);
 
   // 绘制一帧。size 为窗口客户区大小。
   void Frame(ImVec2 size);
@@ -80,6 +87,21 @@ class App {
     char reason[200] = "";
   };
 
+  using Op = std::function<Status()>;
+  using Done = std::function<void(const Status&)>;
+
+  // 登记一个修改数据的操作，在本帧界面画完后执行（在线时提交到服务器）。
+  // 推迟执行是因为提交可能换掉整份本地数据，使本帧持有的指针失效；
+  // 所以 op 只能按值捕获编号和文字，不能捕获指向数据的指针。
+  // done 为空时用提示条显示结果，否则由 done 处理结果。
+  void Run(Op op, Done done = nullptr);
+  void RunPending();
+  // 每帧开始：校准时钟、装入服务器上的新数据。
+  void SyncBegin();
+  // 登录或注册成功后进入对应角色的首页。
+  void FinishLogin();
+  void DrawServerCard(float width);
+
   // 页面框架。
   void Go(Screen screen);
   void OpenDetail(Id activity_id);
@@ -124,6 +146,11 @@ class App {
   void FavoriteStar(Id activity_id);
 
   System* sys_;
+  net::Connection* net_;
+  bool live_clock_;
+  std::vector<std::pair<Op, Done>> pending_ops_;
+  double next_schedule_ = 0;  // 单机运行时下一次运行调度的时刻
+  char server_[64] = "";      // 登录页中的服务器地址
   Actor actor_;
   Screen screen_ = Screen::kLogin;
 

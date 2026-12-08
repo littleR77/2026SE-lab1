@@ -72,8 +72,16 @@ SchedulerReport System::AdvanceClock(Time minutes) {
 
 void System::Seed() {
   // 演示数据全部通过业务接口写入，因此操作日志、消息和票券都是真实生成的。
+  // 数据按“今天是 2026-11-01”编写，整体平移到当前时钟所在的那一天，
+  // 这样无论哪天启动服务器，演示活动和当前时间的先后关系都不变。
   const Time demo_now = clock.Now();
-  clock.Set(MakeTime(2026, 10, 10, 9, 0));
+  const Time base_day = MakeTime(2026, 11, 1, 0, 0);
+  const Time shift = demo_now - demo_now % kMinutesPerDay - base_day;
+  const auto At = [shift](int year, int month, int day, int hour,
+                          int minute) {
+    return MakeTime(year, month, day, hour, minute) + shift;
+  };
+  clock.Set(At(2026, 10, 10, 9, 0));
 
   Id admin_id = 0, org_id = 0, org2_id = 0, checker_id = 0, checker2_id = 0;
   Id alice = 0, bob = 0, carol = 0, dave = 0;
@@ -99,7 +107,7 @@ void System::Seed() {
   const Actor b{bob, Role::kParticipant};
   const Actor c{carol, Role::kParticipant};
   const Actor d{dave, Role::kParticipant};
-  const Time open = MakeTime(2026, 10, 10, 10, 0);
+  const Time open = At(2026, 10, 10, 10, 0);
 
   // 发布一个活动：创建草稿、提交、审核通过。
   auto publish = [&](const Actor& owner, ActivityDraft draft) {
@@ -123,8 +131,8 @@ void System::Seed() {
   piano.category = "演出";
   piano.description = "钢琴社成员轮流演奏秋季曲目，演出后有交流环节。";
   piano.sessions.push_back(MakeSession(
-      "琴房", MakeTime(2026, 10, 25, 19, 0), MakeTime(2026, 10, 25, 21, 0),
-      open, MakeTime(2026, 10, 25, 12, 0), MakeTime(2026, 10, 25, 18, 30),
+      "琴房", At(2026, 10, 25, 19, 0), At(2026, 10, 25, 21, 0),
+      open, At(2026, 10, 25, 12, 0), At(2026, 10, 25, 18, 30),
       {{0, "普通观众票", 40}}));
   const Id piano_id = publish(org, piano);
   const Id piano_session = first_session(piano_id);
@@ -137,12 +145,12 @@ void System::Seed() {
       "带上野餐垫，在秋天的晚风里听一场户外音乐会。乐队、民谣与合唱轮番登场，"
       "现场提供热饮。请凭正式票码入场，候补凭证不能入场。";
   lawn.sessions.push_back(MakeSession(
-      "东区大草坪", MakeTime(2026, 11, 5, 19, 0), MakeTime(2026, 11, 5, 21, 0),
-      open, MakeTime(2026, 11, 5, 12, 0), MakeTime(2026, 11, 5, 18, 30),
+      "东区大草坪", At(2026, 11, 5, 19, 0), At(2026, 11, 5, 21, 0),
+      open, At(2026, 11, 5, 12, 0), At(2026, 11, 5, 18, 30),
       {{0, "普通观众票", 180}, {0, "草坪前排区", 2}}));
   lawn.sessions.push_back(MakeSession(
-      "东区大草坪", MakeTime(2026, 11, 6, 19, 0), MakeTime(2026, 11, 6, 21, 0),
-      open, MakeTime(2026, 11, 6, 12, 0), MakeTime(2026, 11, 6, 18, 30),
+      "东区大草坪", At(2026, 11, 6, 19, 0), At(2026, 11, 6, 21, 0),
+      open, At(2026, 11, 6, 12, 0), At(2026, 11, 6, 18, 30),
       {{0, "普通观众票", 180}}));
   const Id lawn_id = publish(org, lawn);
   const Id lawn_session = first_session(lawn_id);
@@ -153,8 +161,8 @@ void System::Seed() {
   pottery.category = "工作坊";
   pottery.description = "从揉泥到拉坯，老师手把手带你做一只自己的杯子。";
   pottery.sessions.push_back(MakeSession(
-      "艺术楼 201", MakeTime(2026, 11, 8, 10, 0), MakeTime(2026, 11, 8, 12, 0),
-      open, MakeTime(2026, 11, 7, 20, 0), MakeTime(2026, 11, 8, 9, 30),
+      "艺术楼 201", At(2026, 11, 8, 10, 0), At(2026, 11, 8, 12, 0),
+      open, At(2026, 11, 7, 20, 0), At(2026, 11, 8, 9, 30),
       {{0, "体验名额", 2}}));
   const Id pottery_id = publish(org2, pottery);
   const Id pottery_session = first_session(pottery_id);
@@ -165,8 +173,8 @@ void System::Seed() {
   strings.category = "演出";
   strings.description = "午休时间的一小时弦乐，曲目包括海顿和德沃夏克。";
   strings.sessions.push_back(MakeSession(
-      "音乐厅", MakeTime(2026, 11, 1, 12, 0), MakeTime(2026, 11, 1, 13, 0),
-      open, MakeTime(2026, 11, 1, 11, 0), MakeTime(2026, 11, 1, 11, 30),
+      "音乐厅", At(2026, 11, 1, 12, 0), At(2026, 11, 1, 13, 0),
+      open, At(2026, 11, 1, 11, 0), At(2026, 11, 1, 11, 30),
       {{0, "普通观众票", 120}}));
   const Id strings_id = publish(org, strings);
   const Id strings_session = first_session(strings_id);
@@ -177,8 +185,8 @@ void System::Seed() {
   stars.category = "社团";
   stars.description = "参观天文台，学习用手机拍星轨。";
   stars.sessions.push_back(MakeSession(
-      "天文台", MakeTime(2026, 11, 7, 20, 0), MakeTime(2026, 11, 7, 22, 0),
-      open, MakeTime(2026, 11, 7, 18, 0), MakeTime(2026, 11, 7, 19, 30),
+      "天文台", At(2026, 11, 7, 20, 0), At(2026, 11, 7, 22, 0),
+      open, At(2026, 11, 7, 18, 0), At(2026, 11, 7, 19, 30),
       {{0, "参观名额", 50}}));
   publish(org2, stars);
 
@@ -188,8 +196,8 @@ void System::Seed() {
   brass.category = "演出";
   brass.description = "管乐团在中心广场的快闪演出。";
   brass.sessions.push_back(MakeSession(
-      "中心广场", MakeTime(2026, 10, 30, 16, 0), MakeTime(2026, 10, 30, 17, 0),
-      open, MakeTime(2026, 10, 30, 12, 0), MakeTime(2026, 10, 30, 15, 30),
+      "中心广场", At(2026, 10, 30, 16, 0), At(2026, 10, 30, 17, 0),
+      open, At(2026, 10, 30, 12, 0), At(2026, 10, 30, 15, 30),
       {{0, "观众名额", 1}}));
   const Id brass_id = publish(org, brass);
   const Id brass_session = first_session(brass_id);
@@ -199,7 +207,7 @@ void System::Seed() {
   activities.AssignChecker(org, lawn_session, checker_id);
   activities.AssignChecker(org2, pottery_session, checker2_id);
 
-  clock.Set(MakeTime(2026, 10, 12, 10, 0));
+  clock.Set(At(2026, 10, 12, 10, 0));
   const Id piano_type = type_of(piano_session, 0);
   registrations.Register(a, piano_session, piano_type, &result);
   registrations.Register(b, piano_session, piano_type, &result);
@@ -207,7 +215,7 @@ void System::Seed() {
   registrations.Register(d, piano_session, piano_type, &result);
 
   // 钢琴社活动当晚检票，阿明缺席，场次结束后活动自动结束。
-  clock.Set(MakeTime(2026, 10, 25, 18, 40));
+  clock.Set(At(2026, 10, 25, 18, 40));
   for (const Actor& who : {a, b, c}) {
     for (const Registration* reg : registrations.ListMine(who)) {
       if (reg->session_id == piano_session) {
@@ -216,10 +224,10 @@ void System::Seed() {
       }
     }
   }
-  clock.Set(MakeTime(2026, 10, 25, 21, 0));
+  clock.Set(At(2026, 10, 25, 21, 0));
   scheduler.RunDue();
 
-  clock.Set(MakeTime(2026, 10, 26, 9, 30));
+  clock.Set(At(2026, 10, 26, 9, 30));
   comments.Rate(a, piano_id, 5);
   comments.Rate(b, piano_id, 4);
   comments.Rate(c, piano_id, 5);
@@ -230,7 +238,7 @@ void System::Seed() {
                 nullptr);
 
   // 草坪音乐会、陶艺工作坊和管乐团的报名。
-  clock.Set(MakeTime(2026, 10, 28, 20, 0));
+  clock.Set(At(2026, 10, 28, 20, 0));
   registrations.Register(a, lawn_session, type_of(lawn_session, 0), &result);
   registrations.Register(b, lawn_session, type_of(lawn_session, 1), &result);
   registrations.Register(c, lawn_session, type_of(lawn_session, 1), &result);
@@ -259,7 +267,7 @@ void System::Seed() {
   comments.Post(Actor(), lawn_id, 0, "路过的云朵", "校外人员可以来听吗？",
                 nullptr);
 
-  clock.Set(MakeTime(2026, 10, 29, 9, 0));
+  clock.Set(At(2026, 10, 29, 9, 0));
   favorites.Add(a, brass_id);
   favorites.Add(a, strings_id);
   favorites.Add(a, lawn_id);
@@ -267,15 +275,15 @@ void System::Seed() {
   activities.CancelActivity(org, brass_id, "天气原因，演出取消", &impact);
 
   // 被驳回后回到草稿的活动。
-  clock.Set(MakeTime(2026, 10, 30, 15, 0));
+  clock.Set(At(2026, 10, 30, 15, 0));
   ActivityDraft singer;
   singer.title = "校园歌手大赛决赛";
   singer.category = "演出";
   singer.description = "十强选手同台竞演，现场观众投票。";
   singer.sessions.push_back(MakeSession(
-      "大学生活动中心", MakeTime(2026, 11, 12, 18, 30),
-      MakeTime(2026, 11, 12, 21, 0), MakeTime(2026, 11, 2, 9, 0),
-      MakeTime(2026, 11, 12, 12, 0), MakeTime(2026, 11, 12, 18, 0),
+      "大学生活动中心", At(2026, 11, 12, 18, 30),
+      At(2026, 11, 12, 21, 0), At(2026, 11, 2, 9, 0),
+      At(2026, 11, 12, 12, 0), At(2026, 11, 12, 18, 0),
       {{0, "普通观众票", 300}}));
   Id singer_id = 0;
   activities.CreateDraft(org, singer, &singer_id);
@@ -284,15 +292,15 @@ void System::Seed() {
                  "11/12 场次与学院活动时间冲突，请调整场次时间后重新提交");
 
   // 待审核的讲座和待审核的扩容申请。
-  clock.Set(MakeTime(2026, 10, 31, 10, 0));
+  clock.Set(At(2026, 10, 31, 10, 0));
   ActivityDraft lecture;
   lecture.title = "AI 与未来教育";
   lecture.category = "讲座";
   lecture.description = "邀请教育学院老师谈大模型进入课堂后的变化。";
   lecture.sessions.push_back(MakeSession(
-      "图书馆报告厅", MakeTime(2026, 11, 6, 14, 0),
-      MakeTime(2026, 11, 6, 16, 0), MakeTime(2026, 11, 2, 9, 0),
-      MakeTime(2026, 11, 6, 12, 0), MakeTime(2026, 11, 6, 13, 30),
+      "图书馆报告厅", At(2026, 11, 6, 14, 0),
+      At(2026, 11, 6, 16, 0), At(2026, 11, 2, 9, 0),
+      At(2026, 11, 6, 12, 0), At(2026, 11, 6, 13, 30),
       {{0, "听众", 200}}));
   Id lecture_id = 0;
   activities.CreateDraft(org, lecture, &lecture_id);

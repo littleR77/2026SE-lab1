@@ -33,6 +33,24 @@ add_library(ticketing_core STATIC
 target_include_directories(ticketing_core PUBLIC src)
 target_compile_options(ticketing_core PRIVATE -Wall -Wextra)
 
+# 网络：TCP 封装、报文格式和客户端同步。
+add_library(ticketing_net STATIC
+  src/net/socket.cc
+  src/net/protocol.cc
+  src/net/connection.cc
+)
+target_compile_options(ticketing_net PRIVATE -Wall -Wextra)
+target_link_libraries(ticketing_net PUBLIC ticketing_core ws2_32)
+
+# 服务器（控制台程序）：保存公共数据，按北京时间运行定时调度。
+add_executable(ticketing_server
+  src/server/server_main.cc
+  src/server/data_server.cc
+)
+target_compile_options(ticketing_server PRIVATE -Wall -Wextra)
+target_link_libraries(ticketing_server PRIVATE ticketing_net)
+target_link_options(ticketing_server PRIVATE -static)
+
 # 第三方界面库 Dear ImGui（Win32 + DirectX 11 后端），不计入本项目代码量。
 set(IMGUI_DIR third_party/imgui)
 add_library(imgui STATIC
@@ -60,7 +78,7 @@ target_include_directories(ticketing_app PRIVATE src)
 # 第三方头文件按系统头文件处理，不显示其中的编译警告。
 target_include_directories(ticketing_app SYSTEM PRIVATE third_party)
 target_compile_options(ticketing_app PRIVATE -Wall -Wextra)
-target_link_libraries(ticketing_app PRIVATE ticketing_core imgui
+target_link_libraries(ticketing_app PRIVATE ticketing_net imgui
   d3d11 d3dcompiler dxgi dwmapi gdi32 imm32)
 # 静态链接运行库，exe 拷到其他电脑也能直接运行。
 target_link_options(ticketing_app PRIVATE -static)
@@ -72,8 +90,8 @@ add_custom_command(TARGET ticketing_app POST_BUILD
 
 # 业务规则测试。
 enable_testing()
-add_executable(ticketing_tests tests/core_test.cc)
-target_link_libraries(ticketing_tests PRIVATE ticketing_core)
+add_executable(ticketing_tests tests/core_test.cc src/server/data_server.cc)
+target_link_libraries(ticketing_tests PRIVATE ticketing_net)
 target_compile_options(ticketing_tests PRIVATE -Wall -Wextra)
 target_link_options(ticketing_tests PRIVATE -static)
 add_test(NAME core_test COMMAND ticketing_tests)

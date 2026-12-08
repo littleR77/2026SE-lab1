@@ -1,6 +1,7 @@
 // Copyright 2026 R
 // 个人页面：我的票券（界面 4）、消息与收藏（界面 5）、检票（界面 6）。
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -33,9 +34,11 @@ void App::DrawTickets(ImVec2 size) {
   Segmented("tabs", tabs, 2, &ticket_tab_, Px(220));
   ImGui::SameLine(size.x - Px(170));
   if (GhostButton("清理失效记录", ImVec2(Px(150), 0))) {
-    const int count = sys_->registrations.HideAllInvalid(actor_);
-    ShowResult(Status::Ok("已清理 " + std::to_string(count) +
-                          " 条记录，后台历史和统计不受影响"));
+    Run([this] {
+      const int count = sys_->registrations.HideAllInvalid(actor_);
+      return Status::Ok("已清理 " + std::to_string(count) +
+                        " 条记录，后台历史和统计不受影响");
+    });
   }
 
   const Time now = sys_->clock.Now();
@@ -136,7 +139,8 @@ void App::DrawTickets(ImVec2 size) {
       Muted("该记录已失效，可从列表中清理");
       ImGui::SameLine(card_width - Px(130));
       if (GhostButton("清理", ImVec2(Px(90), 0))) {
-        ShowResult(sys_->registrations.Hide(actor_, reg.id));
+        const Id id = reg.id;
+        Run([this, id] { return sys_->registrations.Hide(actor_, id); });
       }
     } else if (reg.status == RegStatus::kCheckedIn) {
       Muted("已完成签到，祝你玩得开心");
@@ -163,7 +167,8 @@ void App::DrawTickets(ImVec2 size) {
       ImGui::SameLine();
       if (FilledButton(waiting ? "确定退出" : "确定退票", Tone::kRed,
                        ImVec2(Px(150), Px(40)))) {
-        ShowResult(sys_->registrations.Cancel(actor_, confirm_cancel_));
+        const Id id = confirm_cancel_;
+        Run([this, id] { return sys_->registrations.Cancel(actor_, id); });
         ImGui::CloseCurrentPopup();
       }
       ImGui::EndPopup();
@@ -188,7 +193,15 @@ void App::DrawMessages(ImVec2 size) {
     ImGui::SameLine();
     Tag((std::to_string(unread) + " 条未读").c_str(), Tone::kRed);
     ImGui::SameLine(left - Px(160));
-    if (GhostButton("全部标为已读")) sys_->notifier.MarkAllRead(actor_);
+    if (GhostButton("全部标为已读")) {
+      Run([this] {
+            sys_->notifier.MarkAllRead(actor_);
+            return Status::Ok();
+          },
+          [this](const Status& status) {
+            if (!status.ok()) ShowResult(status);
+          });
+    }
   }
   const std::vector<const Message*> messages =
       sys_->notifier.ListMine(actor_);
@@ -225,7 +238,8 @@ void App::DrawMessages(ImVec2 size) {
       // 已读消息右上角可以删除（只做标记，不影响列表遍历）。
       ImGui::SameLine(row_right - Px(28));
       if (TrashButton("delete", Px(28), "删除这条消息")) {
-        ShowResult(sys_->notifier.Delete(actor_, message->id));
+        const Id id = message->id;
+        Run([this, id] { return sys_->notifier.Delete(actor_, id); });
       }
     }
     ImGui::TextWrapped("%s", message->content.c_str());
@@ -245,8 +259,7 @@ void App::DrawMessages(ImVec2 size) {
   const std::vector<const Favorite*> favorites =
       sys_->favorites.ListMine(actor_);
   if (favorites.empty()) Muted("还没有收藏活动。");
-  // 取消收藏会从收藏表删除元素，使后面的指针错位，所以遍历结束后再删除。
-  Id remove_id = 0;
+  // 取消收藏通过 Run 推迟到本帧末尾，遍历中的指针始终有效。
   for (const Favorite* favorite : favorites) {
     const Activity* activity = sys_->store.FindActivity(favorite->activity_id);
     if (activity == nullptr) continue;
@@ -270,13 +283,13 @@ void App::DrawMessages(ImVec2 size) {
     ImGui::PopFont();
     if (GhostButton("查看详情")) OpenDetail(activity->id);
     ImGui::SameLine();
-    if (GhostButton("取消收藏")) remove_id = activity->id;
+    if (GhostButton("取消收藏")) {
+      const Id id = activity->id;
+      Run([this, id] { return sys_->favorites.Remove(actor_, id); });
+    }
     EndCard();
     if (closed) ImGui::PopStyleVar();
     ImGui::PopID();
-  }
-  if (remove_id != 0) {
-    ShowResult(sys_->favorites.Remove(actor_, remove_id));
   }
   EndCard();
 }
@@ -351,10 +364,22 @@ void App::DrawCheckin(ImVec2 size) {
   if (enter) ImGui::SetKeyboardFocusHere(-1);
   ImGui::PopFont();
   if (FilledButton("核 验", Tone::kBlue, ImVec2(-1, Px(50))) || enter) {
-    checkin_history_.insert(
-        checkin_history_.begin(),
-        sys_->checkins.Verify(actor_, checkin_session_, ticket_code_));
-    if (checkin_history_.size() > 4) checkin_history_.resize(4);
+    const Id session_id = checkin_session_;
+    const std::string code = ticket_code_;
+    auto result = std::make_shared<CheckinResult>();
+    Run([this, session_id, code, result] {
+          *result = sys_->checkins.Verify(actor_, session_id, code);
+          return Status::Ok();
+        },
+        [this, result](const Status& status) {
+          // 网络失败时核验结果没有保存，不能放行。
+          if (!status.ok()) {
+            ShowResult(status);
+            return;
+          }
+          checkin_history_.insert(checkin_history_.begin(), *result);
+          if (checkin_history_.size() > 4) checkin_history_.resize(4);
+        });
     ticket_code_[0] = '\0';
   }
   EndCard();

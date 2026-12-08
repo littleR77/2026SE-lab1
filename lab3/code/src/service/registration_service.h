@@ -57,7 +57,9 @@ class RegistrationService {
   // 取消范围内的报名：报名成功转为已取消，正式票失效；
   // 候补记录和候补凭证直接删除，不触发递补（实验二状态图修改）。
   // session_id 和 ticket_type_id 都为 0 时表示整个活动。
-  CancelImpact CancelScope(Id activity_id, Id session_id, Id ticket_type_id);
+  // 受影响的人会收到带取消原因的通知。
+  CancelImpact CancelScope(Id activity_id, Id session_id, Id ticket_type_id,
+                           const std::string& reason);
 
   // 报名截止：该场次仍在候补的记录转为候补失效，候补凭证失效。返回条数。
   int ExpireWaiting(Id session_id);

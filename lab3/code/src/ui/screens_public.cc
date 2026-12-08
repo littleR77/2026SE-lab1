@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "common/file_util.h"
 #include "common/time_util.h"
 #include "ui/app.h"
 #include "ui/date_picker.h"
@@ -127,10 +128,66 @@ void Avatar(const std::string& name, ImU32 color) {
 
 }  // namespace
 
+void App::FinishLogin() {
+  const Status status = sys_->accounts.Login(account_, password_, &actor_);
+  if (!status.ok()) {
+    login_error_ = status.message();
+    return;
+  }
+  login_error_.clear();
+  if (actor_.role == Role::kChecker) {
+    Go(Screen::kCheckin);
+  } else if (actor_.role == Role::kAdmin) {
+    Go(Screen::kReview);
+  } else if (actor_.role == Role::kOrganizer) {
+    Go(Screen::kMyActivities);
+  } else {
+    Go(Screen::kPlaza);
+  }
+  ShowResult(Status::Ok("欢迎，" + sys_->accounts.NameOf(actor_.user_id)));
+}
+
+void App::DrawServerCard(float width) {
+  BeginCard("server", ImVec2(width, 0), 0.78f);
+  Heading("服务器", 16);
+  ImGui::SameLine();
+  const bool online = net_->connected() && net_->synced();
+  Tag(online ? "已连接" : "未连接", online ? Tone::kGreen : Tone::kRed);
+  ImGui::SameLine();
+  ImGui::PushFont(nullptr, 13.0f);
+  Muted("大家连同一台服务器，看到同一份活动数据");
+  ImGui::PopFont();
+  const float inner = ImGui::GetContentRegionAvail().x;
+  ImGui::SetNextItemWidth(inner - Px(80));
+  const bool enter = ImGui::InputTextWithHint(
+      "##server", "地址:端口，例如 192.168.1.5:7878", server_, sizeof(server_),
+      ImGuiInputTextFlags_EnterReturnsTrue);
+  ImGui::SameLine();
+  if (GhostButton("连接", ImVec2(Px(72), 0)) || enter) {
+    if (!net_->SetAddress(server_)) {
+      ShowResult(Status::Error("地址格式应为 主机:端口"));
+    } else {
+      // 记住地址，下次启动直接连接。
+      WriteWholeFile(ExecutableDir() + "\\server.txt", net_->address());
+      ShowResult(net_->SyncNow(&sys_->store));
+    }
+  }
+  if (!net_->connected() && !net_->last_error().empty()) {
+    ImGui::PushFont(nullptr, 13.0f);
+    ImGui::PushStyleColor(ImGuiCol_Text, ToneColor(Tone::kRed));
+    ImGui::TextWrapped("%s", net_->last_error().c_str());
+    ImGui::PopStyleColor();
+    ImGui::PopFont();
+  }
+  EndCard();
+}
+
 void App::DrawLogin(ImVec2 size) {
   const float card_width = Px(400);
   const float x = (size.x - card_width) * 0.5f;
-  ImGui::SetCursorPos(ImVec2(x + Px(94), Px(70)));
+  // 在线时下面多一张服务器卡片，整体上移，给它留出位置。
+  const float top = net_ != nullptr ? Px(-44) : 0.0f;
+  ImGui::SetCursorPos(ImVec2(x + Px(94), Px(70) + top));
   ImGui::BeginGroup();
   {
     const ImVec2 pos = ImGui::GetCursorScreenPos();
@@ -152,12 +209,12 @@ void App::DrawLogin(ImVec2 size) {
   Heading("活动现场", 30);
   ImGui::PopStyleColor();
   ImGui::EndGroup();
-  ImGui::SetCursorPos(ImVec2(x + Px(98), Px(128)));
+  ImGui::SetCursorPos(ImVec2(x + Px(98), Px(128) + top));
   ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32_WHITE);
   ImGui::TextUnformatted("讲座 · 工作坊 · 演出 · 社团活动");
   ImGui::PopStyleColor();
 
-  ImGui::SetCursorPos(ImVec2(x, Px(210)));
+  ImGui::SetCursorPos(ImVec2(x, Px(210) + top));
   BeginCard("login", ImVec2(card_width, 0), 0.62f);
   ImGui::Dummy(ImVec2(0, Px(6)));
   const float inner = ImGui::GetContentRegionAvail().x;
@@ -207,29 +264,27 @@ void App::DrawLogin(ImVec2 size) {
       FilledButton(login_tab_ == 0 ? "登录" : "注册并登录", Tone::kBlue,
                    ImVec2(inner, Px(46))) ||
       enter;
-  if (submit) {
-    Status status = Status::Ok();
-    if (login_tab_ == 1) {
-      status = sys_->accounts.Register(account_, nickname_, password_,
-                                       Role::kParticipant, nullptr);
-    }
-    if (status.ok()) status = sys_->accounts.Login(account_, password_,
-                                                   &actor_);
-    if (status.ok()) {
-      login_error_.clear();
-      if (actor_.role == Role::kChecker) {
-        Go(Screen::kCheckin);
-      } else if (actor_.role == Role::kAdmin) {
-        Go(Screen::kReview);
-      } else if (actor_.role == Role::kOrganizer) {
-        Go(Screen::kMyActivities);
-      } else {
-        Go(Screen::kPlaza);
-      }
-      ShowResult(Status::Ok("欢迎，" + sys_->accounts.NameOf(actor_.user_id)));
-    } else {
-      login_error_ = status.message();
-    }
+  if (submit && net_ != nullptr && !net_->synced()) {
+    login_error_ = "还没有连接到服务器，请检查下方的服务器地址";
+  } else if (submit && login_tab_ == 1) {
+    // 注册要写入公共数据，提交到服务器成功后再登录。
+    const std::string account = account_;
+    const std::string nickname = nickname_;
+    const std::string password = password_;
+    Run(
+        [this, account, nickname, password] {
+          return sys_->accounts.Register(account, nickname, password,
+                                         Role::kParticipant, nullptr);
+        },
+        [this](const Status& status) {
+          if (status.ok()) {
+            FinishLogin();
+          } else {
+            login_error_ = status.message();
+          }
+        });
+  } else if (submit) {
+    FinishLogin();
   }
   if (!login_error_.empty()) {
     ImGui::PushStyleColor(ImGuiCol_Text, ToneColor(Tone::kRed));
@@ -260,8 +315,16 @@ void App::DrawLogin(ImVec2 size) {
     Go(Screen::kPlaza);
   }
   EndCard();
+  if (net_ != nullptr) {
+    ImGui::SetCursorPos(ImVec2(x, ImGui::GetItemRectMax().y -
+                                      ImGui::GetWindowPos().y + Px(12)));
+    DrawServerCard(card_width);
+  }
 
-  ImGui::SetCursorPos(ImVec2(x - Px(40), size.y - Px(70)));
+  // 演示账号说明放在窗口底部，但不能压住上面的卡片。
+  const float below = ImGui::GetItemRectMax().y - ImGui::GetWindowPos().y;
+  ImGui::SetCursorPos(
+      ImVec2(x - Px(40), std::max(size.y - Px(70), below + Px(10))));
   ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 235));
   ImGui::TextUnformatted(
       "演示账号（密码均为 123456）：alice / bob 参与者 · org 组织者 · "
@@ -543,7 +606,10 @@ void App::DrawDetail(ImVec2 size) {
       IsParticipant() && activity->status == ActivityStatus::kEnded;
   const int star = Stars("my", sys_->comments.MyRating(actor_, activity->id),
                          can_rate);
-  if (star > 0) ShowResult(sys_->comments.Rate(actor_, activity->id, star));
+  if (star > 0) {
+    const Id id = activity->id;
+    Run([this, id, star] { return sys_->comments.Rate(actor_, id, star); });
+  }
   ImGui::PushFont(nullptr, 13.0f);
   Muted(can_rate ? "点击星星即可评分，可以修改"
                  : "活动结束后，参与者可评分（1～5 星）");
@@ -583,15 +649,19 @@ void App::DrawComments(const Activity& activity) {
   if (comment_enter) ImGui::SetKeyboardFocusHere(-1);
   ImGui::SameLine();
   if (FilledButton("发表", Tone::kBlue, ImVec2(Px(70), 0)) || comment_enter) {
-    const Status status = sys_->comments.Post(actor_, activity.id, 0,
-                                              guest_name_, comment_, nullptr);
-    if (status.ok()) comment_[0] = '\0';
-    ShowResult(status);
+    const Id id = activity.id;
+    const std::string guest = guest_name_;
+    const std::string text = comment_;
+    Run([this, id, guest, text] {
+          return sys_->comments.Post(actor_, id, 0, guest, text, nullptr);
+        },
+        [this](const Status& status) {
+          if (status.ok()) comment_[0] = '\0';
+          ShowResult(status);
+        });
   }
 
-  // 发表回复会向评论表追加元素，可能使表重新分配内存，令循环中持有的
-  // 评论指针失效。因此循环里只记下要回复的评论，等遍历结束后再发表。
-  Id reply_parent = 0;
+  // 点赞和回复都通过 Run 推迟到本帧末尾执行，循环中的评论指针始终有效。
   ImGui::BeginChild("comments", ImVec2(0, 0));
   for (const Comment* comment : sys_->comments.TopLevel(activity.id)) {
     std::vector<const Comment*> thread = {comment};
@@ -643,7 +713,8 @@ void App::DrawComments(const Activity& activity) {
           std::string(liked ? "已赞 " : "赞 ") + std::to_string(likes);
       if (GhostButton(like_label.c_str(), ImVec2(0, 0),
                       IsParticipant() && item->user_id != actor_.user_id)) {
-        ShowResult(sys_->comments.Like(actor_, item->id));
+        const Id id = item->id;
+        Run([this, id] { return sys_->comments.Like(actor_, id); });
       }
       ImGui::SameLine();
       if (GhostButton("回复")) {
@@ -660,7 +731,18 @@ void App::DrawComments(const Activity& activity) {
         if (FilledButton("回复##send", Tone::kBlue, ImVec2(Px(70), 0)) ||
             reply_enter) {
           // 回复挂在顶层评论下面，便于阅读。
-          reply_parent = item->parent_id == 0 ? item->id : item->parent_id;
+          const Id parent = item->parent_id == 0 ? item->id : item->parent_id;
+          const Id id = activity.id;
+          const std::string guest = guest_name_;
+          const std::string text = reply_;
+          Run([this, id, parent, guest, text] {
+                return sys_->comments.Post(actor_, id, parent, guest, text,
+                                           nullptr);
+              },
+              [this](const Status& status) {
+                if (status.ok()) reply_to_ = 0;
+                ShowResult(status);
+              });
         }
       }
       ImGui::EndGroup();
@@ -671,12 +753,6 @@ void App::DrawComments(const Activity& activity) {
     ImGui::Separator();
   }
   ImGui::EndChild();
-  if (reply_parent != 0) {
-    const Status status = sys_->comments.Post(actor_, activity.id, reply_parent,
-                                              guest_name_, reply_, nullptr);
-    if (status.ok()) reply_to_ = 0;
-    ShowResult(status);
-  }
 }
 
 void App::DrawRegisterPanel(const Activity& activity, float width,
@@ -785,16 +861,23 @@ void App::DrawRegisterPanel(const Activity& activity, float width,
     const bool full = sys_->registrations.Remaining(type->id) == 0;
     if (FilledButton(full ? "加入候补（名额已满）" : "立即报名",
                      full ? Tone::kOrange : Tone::kBlue, big)) {
-      RegisterResult result;
-      ShowResult(sys_->registrations.Register(actor_, session->id, type->id,
-                                              &result));
+      const Id session_id = session->id;
+      const Id type_id = type->id;
+      Run([this, session_id, type_id] {
+        RegisterResult result;
+        return sys_->registrations.Register(actor_, session_id, type_id,
+                                            &result);
+      });
     }
   }
   if (IsParticipant()) {
     const bool fav = sys_->favorites.IsFavorite(actor_, activity.id);
     if (GhostButton(fav ? "★ 已收藏" : "☆ 收藏", ImVec2(button_width, 0))) {
-      ShowResult(fav ? sys_->favorites.Remove(actor_, activity.id)
-                     : sys_->favorites.Add(actor_, activity.id));
+      const Id id = activity.id;
+      Run([this, fav, id] {
+        return fav ? sys_->favorites.Remove(actor_, id)
+                   : sys_->favorites.Add(actor_, id);
+      });
     }
   }
 

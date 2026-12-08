@@ -3,6 +3,7 @@
 // 审核台（界面 9）、平台统计与操作日志（界面 10）。
 #include <algorithm>
 #include <cstdio>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -209,7 +210,8 @@ void App::DrawMyActivities(ImVec2 size) {
         }
         ImGui::SameLine();
         if (FilledButton("提交审核", Tone::kBlue)) {
-          ShowResult(sys_->activities.Submit(actor_, activity->id));
+          const Id id = activity->id;
+          Run([this, id] { return sys_->activities.Submit(actor_, id); });
         }
         break;
       case ActivityStatus::kPending:
@@ -422,29 +424,40 @@ void App::DrawEdit(ImVec2 size) {
   if (GhostButton("保存草稿", ImVec2(button, Px(42)))) {
     draft = ActivityDraft();
     if (BuildDraft(&draft)) {
-      Status status = Status::Ok();
-      if (edit_.activity_id == 0) {
-        Id id = 0;
-        status = sys_->activities.CreateDraft(actor_, draft, &id);
-        if (status.ok()) LoadEditForm(id);
-      } else {
-        status = sys_->activities.UpdateDraft(actor_, edit_.activity_id,
-                                              draft);
-        if (status.ok()) LoadEditForm(edit_.activity_id);
-      }
-      ShowResult(status);
+      // 新建时 id 为 0，保存后得到新活动的编号。
+      auto id = std::make_shared<Id>(edit_.activity_id);
+      const Id original = edit_.activity_id;
+      Run(
+          [this, draft, id, original] {
+            *id = original;
+            return original == 0
+                       ? sys_->activities.CreateDraft(actor_, draft, id.get())
+                       : sys_->activities.UpdateDraft(actor_, original, draft);
+          },
+          [this, id](const Status& status) {
+            if (status.ok()) LoadEditForm(*id);
+            ShowResult(status);
+          });
     }
   }
   if (FilledButton("保存并提交审核", Tone::kBlue, ImVec2(button, Px(42)),
                    check.empty())) {
     draft = ActivityDraft();
     if (BuildDraft(&draft)) {
-      Id id = edit_.activity_id;
-      Status status = id == 0 ? sys_->activities.CreateDraft(actor_, draft, &id)
-                              : sys_->activities.UpdateDraft(actor_, id, draft);
-      if (status.ok()) status = sys_->activities.Submit(actor_, id);
-      ShowResult(status);
-      if (status.ok()) Go(Screen::kMyActivities);
+      const Id original = edit_.activity_id;
+      Run(
+          [this, draft, original] {
+            Id id = original;
+            Status status =
+                id == 0 ? sys_->activities.CreateDraft(actor_, draft, &id)
+                        : sys_->activities.UpdateDraft(actor_, id, draft);
+            if (status.ok()) status = sys_->activities.Submit(actor_, id);
+            return status;
+          },
+          [this](const Status& status) {
+            ShowResult(status);
+            if (status.ok()) Go(Screen::kMyActivities);
+          });
     }
   }
   if (activity != nullptr) {
@@ -478,7 +491,8 @@ void App::DrawChangeRequest(const Activity& activity, float left) {
                 static_cast<long long>(pending->id),  // NOLINT(runtime/int)
                 FormatShort(pending->created_at).c_str());
     if (GhostButton("撤回申请")) {
-      ShowResult(sys_->activities.WithdrawChange(actor_, pending->id));
+      const Id id = pending->id;
+      Run([this, id] { return sys_->activities.WithdrawChange(actor_, id); });
     }
     EndCard();
     return;
@@ -558,9 +572,13 @@ void App::DrawChangeRequest(const Activity& activity, float left) {
              &error);
     ReadTime(change_.checkin, "检票开始时间", &request.new_checkin_start_at,
              &error);
-    ShowResult(error.empty()
-                   ? sys_->activities.RequestChange(actor_, request, nullptr)
-                   : Status::Error(error));
+    if (error.empty()) {
+      Run([this, request] {
+        return sys_->activities.RequestChange(actor_, request, nullptr);
+      });
+    } else {
+      ShowResult(Status::Error(error));
+    }
   }
   EndCard();
 }
@@ -637,20 +655,23 @@ void App::DrawCancelDialog() {
   if (GhostButton("返回", ImVec2(Px(150), Px(40)))) ImGui::CloseCurrentPopup();
   ImGui::SameLine();
   if (FilledButton("确认取消", Tone::kRed, ImVec2(Px(150), Px(40)))) {
-    CancelImpact impact;
-    Status status = Status::Ok();
-    if (cancel_.kind == 0) {
-      status = sys_->activities.CancelActivity(actor_, cancel_.target,
-                                               cancel_.reason, &impact);
-    } else if (cancel_.kind == 1) {
-      status = sys_->activities.CancelSession(actor_, cancel_.target,
-                                              cancel_.reason, &impact);
-    } else {
-      status = sys_->activities.CancelTicketType(actor_, cancel_.target,
-                                                 cancel_.reason, &impact);
-    }
-    ShowResult(status);
-    if (status.ok()) ImGui::CloseCurrentPopup();
+    const int kind = cancel_.kind;
+    const Id target = cancel_.target;
+    const std::string reason = cancel_.reason;
+    Run([this, kind, target, reason] {
+      CancelImpact impact;
+      if (kind == 0) {
+        return sys_->activities.CancelActivity(actor_, target, reason,
+                                               &impact);
+      }
+      if (kind == 1) {
+        return sys_->activities.CancelSession(actor_, target, reason, &impact);
+      }
+      return sys_->activities.CancelTicketType(actor_, target, reason,
+                                               &impact);
+    });
+    // 结果用提示条显示；失败时可以重新打开对话框再试。
+    ImGui::CloseCurrentPopup();
   }
   ImGui::EndPopup();
 }
@@ -751,10 +772,17 @@ void App::DrawManage(ImVec2 size) {
                              std::to_string(activity->id) + ".csv";
     const Status status = sys_->stats.ExportCsv(actor_, activity->id, path);
     if (status.ok()) {
-      sys_->audit.Record(actor_, "导出名单", activity->title, activity->id,
-                         "成功");
+      const std::string title = activity->title;
+      const Id id = activity->id;
+      Run(
+          [this, title, id] {
+            sys_->audit.Record(actor_, "导出名单", title, id, "成功");
+            return Status::Ok();
+          },
+          [this, status](const Status&) { ShowResult(status); });
+    } else {
+      ShowResult(status);
     }
-    ShowResult(status);
   }
   std::vector<RosterRow> rows;
   sys_->stats.Roster(actor_, activity->id, &rows);
@@ -819,10 +847,14 @@ void App::DrawManage(ImVec2 size) {
       bool on = sys_->activities.IsAssigned(s->id, checker->id);
       any = any || on;
       if (ImGui::Checkbox(checker->display_name.c_str(), &on)) {
-        ShowResult(on ? sys_->activities.AssignChecker(actor_, s->id,
-                                                       checker->id)
-                      : sys_->activities.UnassignChecker(actor_, s->id,
-                                                         checker->id));
+        const Id session_id = s->id;
+        const Id checker_id = checker->id;
+        Run([this, on, session_id, checker_id] {
+          return on ? sys_->activities.AssignChecker(actor_, session_id,
+                                                     checker_id)
+                    : sys_->activities.UnassignChecker(actor_, session_id,
+                                                       checker_id);
+        });
       }
       ImGui::SameLine();
       ImGui::PopID();
@@ -945,7 +977,11 @@ void App::DrawReview(ImVec2 size) {
       }
       ImGui::Dummy(ImVec2(0, Px(6)));
       if (FilledButton("通过并发布", Tone::kGreen, ImVec2(Px(160), Px(42)))) {
-        ShowResult(sys_->reviews.Approve(actor_, a->id, a->version));
+        const Id id = a->id;
+        const int version = a->version;
+        Run([this, id, version] {
+          return sys_->reviews.Approve(actor_, id, version);
+        });
         review_id_ = 0;
       }
       ImGui::SetNextItemWidth(right - Px(200));
@@ -956,13 +992,18 @@ void App::DrawReview(ImVec2 size) {
       ImGui::SameLine();
       if (FilledButton("驳回", Tone::kRed, ImVec2(Px(120), 0)) ||
           reject_enter) {
-        const Status status =
-            sys_->reviews.Reject(actor_, a->id, review_reason_);
-        if (status.ok()) {
-          review_reason_[0] = '\0';
-          review_id_ = 0;
-        }
-        ShowResult(status);
+        const Id id = a->id;
+        const std::string reason = review_reason_;
+        Run([this, id, reason] {
+              return sys_->reviews.Reject(actor_, id, reason);
+            },
+            [this](const Status& status) {
+              if (status.ok()) {
+                review_reason_[0] = '\0';
+                review_id_ = 0;
+              }
+              ShowResult(status);
+            });
       }
     }
   } else {
@@ -1044,7 +1085,8 @@ void App::DrawReview(ImVec2 size) {
                 "。关闭后会标记为“已失效”，组织者可以看到原因。");
         ImGui::Dummy(ImVec2(0, Px(6)));
         if (FilledButton("关闭申请", Tone::kRed, ImVec2(Px(140), Px(42)))) {
-          ShowResult(sys_->reviews.ExpireChange(actor_, c->id));
+          const Id id = c->id;
+          Run([this, id] { return sys_->reviews.ExpireChange(actor_, id); });
           review_id_ = 0;
         }
         EndCard();
@@ -1056,8 +1098,11 @@ void App::DrawReview(ImVec2 size) {
                 .c_str());
       ImGui::Dummy(ImVec2(0, Px(6)));
       if (FilledButton("通过", Tone::kGreen, ImVec2(Px(140), Px(42)))) {
-        int promoted = 0;
-        ShowResult(sys_->reviews.ApproveChange(actor_, c->id, &promoted));
+        const Id id = c->id;
+        Run([this, id] {
+          int promoted = 0;
+          return sys_->reviews.ApproveChange(actor_, id, &promoted);
+        });
         review_id_ = 0;
       }
       ImGui::SetNextItemWidth(right - Px(200));
@@ -1067,13 +1112,18 @@ void App::DrawReview(ImVec2 size) {
       ImGui::SameLine();
       if (FilledButton("驳回", Tone::kRed, ImVec2(Px(120), 0)) ||
           reject_enter) {
-        const Status status =
-            sys_->reviews.RejectChange(actor_, c->id, review_reason_);
-        if (status.ok()) {
-          review_reason_[0] = '\0';
-          review_id_ = 0;
-        }
-        ShowResult(status);
+        const Id id = c->id;
+        const std::string reason = review_reason_;
+        Run([this, id, reason] {
+              return sys_->reviews.RejectChange(actor_, id, reason);
+            },
+            [this](const Status& status) {
+              if (status.ok()) {
+                review_reason_[0] = '\0';
+                review_id_ = 0;
+              }
+              ShowResult(status);
+            });
       }
     }
   }

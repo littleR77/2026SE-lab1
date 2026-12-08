@@ -67,7 +67,13 @@ class Store {
 
   // 标记数据已变化；SaveIfDirty 只在有变化时写文件。
   void MarkDirty() { dirty_ = true; }
+  void ClearDirty() { dirty_ = false; }
   bool dirty() const { return dirty_; }
+
+  // 全部数据与文本互相转换，文件存取和网络同步共用同一种格式。
+  std::string Serialize() const;
+  // 解析失败时返回错误且不修改当前数据；成功后清除变化标记。
+  Status Parse(const std::string& content);
 
   // 把全部数据写入文本文件（先写临时文件再替换，避免写一半）。
   Status Save(const std::string& path);

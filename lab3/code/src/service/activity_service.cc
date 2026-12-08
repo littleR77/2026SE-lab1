@@ -332,7 +332,7 @@ Status ActivityService::CancelActivity(const Actor& actor, Id activity_id,
       change.status = ChangeStatus::kWithdrawn;
     }
   }
-  *impact = registrations_->CancelScope(activity_id, 0, 0);
+  *impact = registrations_->CancelScope(activity_id, 0, 0, Trim(reason));
   audit_->Record(actor, "取消活动", activity->title, activity_id,
                  "成功 · " + ImpactText(*impact));
   tx.Commit();
@@ -357,7 +357,9 @@ Status ActivityService::CancelSession(const Actor& actor, Id session_id,
   if (Trim(reason).empty()) return Status::Error("请填写取消原因");
   Transaction tx(store_);
   session->cancelled = true;
-  *impact = registrations_->CancelScope(activity->id, session_id, 0);
+  *impact =
+      registrations_->CancelScope(activity->id, session_id, 0,
+                                  Trim(reason));
   bool all_cancelled = true;
   for (const EventSession* other : store_->SessionsOf(activity->id)) {
     if (!other->cancelled) all_cancelled = false;
@@ -394,7 +396,7 @@ Status ActivityService::CancelTicketType(const Actor& actor, Id ticket_type_id,
   Transaction tx(store_);
   type->cancelled = true;
   *impact = registrations_->CancelScope(activity->id, session->id,
-                                        ticket_type_id);
+                                        ticket_type_id, Trim(reason));
   audit_->Record(actor, "取消票种", activity->title + "「" + type->name + "」",
                  activity->id, "成功 · " + ImpactText(*impact));
   tx.Commit();

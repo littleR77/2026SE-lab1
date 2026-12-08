@@ -1,12 +1,19 @@
 // Copyright 2026 R
 // 业务规则测试：按实验一需求的验收方法逐条检查核心模块。
 // 不依赖测试框架，失败时打印文件行号，最后返回失败数。
+#include <atomic>
+#include <chrono>
 #include <cstdio>
+#include <ctime>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "common/file_util.h"
 #include "common/time_util.h"
+#include "net/connection.h"
+#include "net/protocol.h"
+#include "server/data_server.h"
 #include "service/system.h"
 
 namespace ticketing {
@@ -306,6 +313,12 @@ void TestCancelActivityClearsWaitlist() {
   EXPECT(!f.sys.store.FindTicketOf(r1.registration_id)->valid);
   EXPECT(f.Reg(r2.registration_id) == nullptr);
   EXPECT(f.sys.store.FindTicketOf(r2.registration_id) == nullptr);
+  // 报名的人收到的通知里写明了取消原因。
+  bool told = false;
+  for (const Message* m : f.sys.notifier.ListMine(f.people[0])) {
+    if (m->content.find("原因：天气原因") != std::string::npos) told = true;
+  }
+  EXPECT(told);
   EXPECT(!f.sys.activities.CancelActivity(f.org, f.activity, "再次", &impact)
              .ok());
 }
@@ -503,6 +516,152 @@ void TestSeedData() {
   EXPECT(sys.notifier.UnreadCount(alice) >= 1);
 }
 
+// 演示数据整体平移到启动当天，活动与“今天”的先后关系不变。
+void TestSeedShift() {
+  System sys(MakeTime(2026, 12, 15, 9, 0));  // 比 11/01 晚 44 天
+  sys.Seed();
+  const Activity* lawn = nullptr;
+  for (const Activity& activity : sys.store.data().activities) {
+    if (activity.title == "草坪音乐会 · 秋日限定") lawn = &activity;
+  }
+  EXPECT(lawn != nullptr);
+  if (lawn == nullptr) return;
+  EXPECT(lawn->status == ActivityStatus::kPublished);
+  EXPECT(sys.store.SessionsOf(lawn->id).front()->start_at ==
+         MakeTime(2026, 12, 19, 19, 0));
+}
+
+// 北京时间与 UTC 相差 8 小时。
+void TestChinaNow() {
+  const int64_t utc_minutes = static_cast<int64_t>(std::time(nullptr)) / 60;
+  const Time diff = ChinaNow() - utc_minutes;
+  EXPECT(diff >= 8 * 60 && diff <= 8 * 60 + 1);
+}
+
+// 一个从现在起可以报名、只有 1 个名额的活动，保存为服务器数据文件。
+void WriteOnlineData(const std::string& path, Id* session, Id* type) {
+  Fixture f;
+  f.sys.clock.Set(ChinaNow());
+  const Time now = ChinaNow();
+  ActivityDraft draft = Fixture::Draft(1);
+  SessionDraft& s = draft.sessions.front();
+  s.reg_open_at = now - kMinutesPerDay;
+  s.reg_close_at = now + kMinutesPerDay;
+  s.checkin_start_at = now + 2 * kMinutesPerDay;
+  s.start_at = now + 2 * kMinutesPerDay + 30;
+  s.end_at = now + 2 * kMinutesPerDay + 150;
+  Id id = 0;
+  f.sys.activities.CreateDraft(f.org, draft, &id);
+  f.sys.activities.Submit(f.org, id);
+  f.sys.reviews.Approve(f.admin, id, f.sys.store.FindActivity(id)->version);
+  *session = f.sys.store.SessionsOf(id).front()->id;
+  *type = f.sys.store.TicketTypesOf(*session).front()->id;
+  f.sys.store.Save(path);
+}
+
+// 服务器对取数据、上传、冲突和错误数据的应答。
+void TestServerProtocol() {
+  const std::string path = ExecutableDir() + "/core_test_server.txt";
+  Id session = 0, type = 0;
+  WriteOnlineData(path, &session, &type);
+  server::DataServer server(path);
+  EXPECT(server.Open().ok());
+  const int64_t v1 = server.version();
+
+  net::Packet reply = server.Handle(net::Packet{"GET", 0, ""}, "test");
+  EXPECT(reply.command == "DATA" && reply.version == v1);
+  const std::string data = reply.body;
+  reply = server.Handle(net::Packet{"GET", v1, ""}, "test");
+  EXPECT(reply.command == "SAME" && reply.body.empty());
+
+  reply = server.Handle(net::Packet{"PUT", v1, "乱码"}, "test");
+  EXPECT(reply.command == "ERROR" && server.version() == v1);
+  reply = server.Handle(net::Packet{"PUT", v1 - 1, data}, "test");
+  EXPECT(reply.command == "CONFLICT" && reply.body == data);
+
+  System client(ChinaNow());
+  EXPECT(client.store.Parse(data).ok());
+  Actor alice;
+  client.accounts.Login("alice", "123456", &alice);
+  RegisterResult r;
+  EXPECT(client.registrations.Register(alice, session, type, &r).ok());
+  reply = server.Handle(net::Packet{"PUT", v1, client.store.Serialize()},
+                        "test");
+  EXPECT(reply.command == "OK" && reply.version == v1 + 1);
+  EXPECT(server.system().store.data().registrations.size() == 1);
+
+  // 重新打开服务器，数据还在，版本号只会变大。
+  server::DataServer reopened(path);
+  EXPECT(reopened.Open().ok());
+  EXPECT(reopened.version() > v1 + 1);
+  EXPECT(reopened.system().store.data().registrations.size() == 1);
+  EXPECT(RemoveFile(path));
+}
+
+// 两个客户端通过真实的网络连接同时抢最后一张票：只有一人成功，另一人候补。
+void TestOnlineRace() {
+  const std::string path = ExecutableDir() + "/core_test_online.txt";
+  Id session = 0, type = 0;
+  WriteOnlineData(path, &session, &type);
+  server::DataServer server(path);
+  EXPECT(server.Open().ok());
+  constexpr int kPort = 47878;
+  std::atomic<bool> stop{false};
+  std::thread serving([&] { server.Serve(kPort, &stop); });
+
+  const std::string address = "127.0.0.1:" + std::to_string(kPort);
+  net::Connection link_a(address), link_b(address);
+  System a(ChinaNow()), b(ChinaNow());
+  bool synced = false;
+  for (int i = 0; i < 50 && !synced; ++i) {  // 等服务器开始监听
+    synced = link_a.SyncNow(&a.store).ok();
+    if (!synced) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  EXPECT(synced);
+  EXPECT(link_b.SyncNow(&b.store).ok());
+
+  Actor alice, bob;
+  a.accounts.Login("alice", "123456", &alice);
+  b.accounts.Login("bob", "123456", &bob);
+  RegisterResult ra, rb;
+  // A 先提交成功；B 手里还是旧数据，提交时冲突，在最新数据上重做后进入候补。
+  EXPECT(link_a.Commit(&a.store, [&] {
+    return a.registrations.Register(alice, session, type, &ra);
+  }).ok());
+  EXPECT(!ra.waitlisted);
+  EXPECT(link_b.Commit(&b.store, [&] {
+    return b.registrations.Register(bob, session, type, &rb);
+  }).ok());
+  EXPECT(rb.waitlisted);
+  EXPECT(b.store.data().registrations.size() == 2);  // B 已看到 A 的报名
+
+  // 只读操作不会上传，也不会改变版本。
+  const int64_t before = server.version();
+  EXPECT(link_a.Commit(&a.store, [] { return Status::Ok(); }).ok());
+  EXPECT(server.version() == before);
+
+  // 服务器上的最终数据：1 人报名成功，1 人候补，没有超卖。
+  int confirmed = 0, waiting = 0;
+  for (const Registration& reg : server.system().store.data().registrations) {
+    if (reg.status == RegStatus::kConfirmed) ++confirmed;
+    if (reg.status == RegStatus::kWaiting) ++waiting;
+  }
+  EXPECT(confirmed == 1 && waiting == 1);
+
+  stop = true;
+  serving.join();
+
+  // 服务器停止后提交失败，本地修改被撤销。
+  const size_t count = a.store.data().favorites.size();
+  const Id activity = a.store.FindSession(session)->activity_id;
+  EXPECT(!link_a.Commit(&a.store, [&] {
+    return a.favorites.Add(alice, activity);
+  }).ok());
+  EXPECT(a.store.data().favorites.size() == count);
+  EXPECT(!a.store.dirty());
+  EXPECT(RemoveFile(path));
+}
+
 }  // namespace
 }  // namespace ticketing
 
@@ -531,6 +690,10 @@ int main() {
       {"数据保存与读取", ticketing::TestPersistence},
       {"删除已读消息", ticketing::TestMessageDelete},
       {"演示数据", ticketing::TestSeedData},
+      {"演示数据平移到当天", ticketing::TestSeedShift},
+      {"北京时间", ticketing::TestChinaNow},
+      {"服务器应答", ticketing::TestServerProtocol},
+      {"两个客户端同时抢票", ticketing::TestOnlineRace},
   };
   for (const Case& c : cases) {
     const int before = g_failures;

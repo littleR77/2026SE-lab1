@@ -2,15 +2,18 @@
 // 程序入口：创建 Win32 窗口和 DirectX 11 设备，运行 Dear ImGui 主循环。
 //
 // 用法：
-//   ticketing_app.exe                      正常运行，数据保存在 exe 旁的
-//                                          ticketing_data.txt
-//   ticketing_app.exe --data <文件>        使用指定的数据文件
-//   ticketing_app.exe --shot <账号> <页面> <活动编号> <输出.png> [推进分钟]
-//                                          不显示窗口，渲染指定页面并保存截图
+//   ticketing_app.exe                      在线运行，连接 exe 旁 server.txt
+//                                          中的服务器（默认 127.0.0.1:7878）
+//   ticketing_app.exe --server <地址:端口>  连接指定的服务器
+//   ticketing_app.exe --offline [--data <文件>]
+//                                          单机运行，数据保存在本地文件
+//   ticketing_app.exe --data <文件> --shot <账号> <页面> <活动编号> <输出.png>
+//                     [推进分钟]           单机渲染指定页面并保存截图
 #include <windows.h>
 #include <d3d11.h>
 
 #include <cstdlib>
+#include <memory>
 #include <string>
 
 #include "common/file_util.h"
@@ -18,6 +21,8 @@
 #include "imgui/backends/imgui_impl_dx11.h"
 #include "imgui/backends/imgui_impl_win32.h"
 #include "imgui/imgui.h"
+#include "net/connection.h"
+#include "net/protocol.h"
 #include "service/system.h"
 #include "ui/app.h"
 #include "ui/texture.h"
@@ -31,7 +36,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd,
 namespace ticketing {
 namespace {
 
-// 演示数据中的“今天”：2026-11-01 10:00。
+// 截图时新建演示数据所用的“今天”：2026-11-01 10:00。
 const Time kDemoNow = MakeTime(2026, 11, 1, 10, 0);
 
 ID3D11Device* g_device = nullptr;
@@ -137,13 +142,31 @@ struct ShotOptions {
   Time advance = 0;
 };
 
+// 上次在登录页连接成功的服务器地址。
+std::string SavedServer() {
+  std::string text;
+  if (!ReadWholeFile(ExecutableDir() + "\\server.txt", &text)) return "";
+  while (!text.empty() && (text.back() == '\n' || text.back() == '\r' ||
+                           text.back() == ' ')) {
+    text.pop_back();
+  }
+  return text;
+}
+
 int Run() {
   std::string data_path = ExecutableDir() + "\\ticketing_data.txt";
+  std::string server;
+  bool offline = false;
   ShotOptions shot;
   for (int i = 1; i < __argc; ++i) {
     const std::string arg = __argv[i];
     if (arg == "--data" && i + 1 < __argc) {
       data_path = __argv[++i];
+      offline = true;
+    } else if (arg == "--offline") {
+      offline = true;
+    } else if (arg == "--server" && i + 1 < __argc) {
+      server = __argv[++i];
     } else if (arg == "--shot" && i + 4 < __argc) {
       shot.enabled = true;
       shot.account = __argv[++i];
@@ -157,14 +180,27 @@ int Run() {
     }
   }
 
-  System system(kDemoNow);
-  const Status opened = system.Open(data_path);
-  if (!opened.ok()) {
-    MessageBoxA(nullptr, opened.message().c_str(), "无法打开数据文件",
-                MB_ICONERROR);
-    return 1;
+  // 截图默认单机；同时指定 --server 时连接服务器截图。
+  if (shot.enabled && server.empty()) offline = true;
+
+  // 在线时数据来自服务器，时钟为北京时间；截图时沿用数据文件里的时间。
+  System system(offline && shot.enabled ? kDemoNow : ChinaNow());
+  std::unique_ptr<net::Connection> connection;
+  if (offline) {
+    const Status opened = system.Open(data_path);
+    if (!opened.ok()) {
+      MessageBoxA(nullptr, opened.message().c_str(), "无法打开数据文件",
+                  MB_ICONERROR);
+      return 1;
+    }
+    if (shot.advance > 0) system.AdvanceClock(shot.advance);
+  } else {
+    if (server.empty()) server = SavedServer();
+    if (server.empty()) server = net::kDefaultServer;
+    connection = std::make_unique<net::Connection>(server);
+    connection->Start();
+    if (shot.enabled) connection->SyncNow(&system.store);
   }
-  if (shot.advance > 0) system.AdvanceClock(shot.advance);
 
   ImGui_ImplWin32_EnableDpiAwareness();
   const float scale =
@@ -210,7 +246,7 @@ int Run() {
                          mascot_height);
   }
 
-  ui::App app(&system);
+  ui::App app(&system, connection.get(), !offline || !shot.enabled);
   if (shot.enabled &&
       !app.DebugOpen(shot.account, ScreenByName(shot.screen),
                      shot.activity_id)) {
@@ -255,7 +291,7 @@ int Run() {
     g_swap_chain->Present(1, 0);
   }
 
-  if (!shot.enabled) system.Persist();
+  if (offline && !shot.enabled) system.Persist();
   ImGui_ImplDX11_Shutdown();
   ImGui_ImplWin32_Shutdown();
   ImGui::DestroyContext();

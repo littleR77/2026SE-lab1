@@ -1,0 +1,16 @@
+{
+  "1": {
+    "CWE": "CWE-476",
+    "name": "[注入缺陷] dereference failure: NULL pointer（WeekdayName 把空指针传给 strlen）",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 100,
+    "At": "WeekdayName"
+  },
+  "2": {
+    "CWE": "CWE-415",
+    "name": "[注入缺陷] dereference failure: invalidated dynamic object freed（ParseTime 重复释放）",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 123,
+    "At": "ParseTime"
+  }
+}

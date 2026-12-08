@@ -1,0 +1,136 @@
+== time_harness: esbmc --overflow-check --unwind 8 --no-unwinding-assertions
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing time_harness.cc
+Converting
+WARNING: no definition for external symbol stdin declared at file /esbmc-vfs/libc/headers/stdio.h line 29 column 1
+WARNING: no definition for external symbol stdout declared at file /esbmc-vfs/libc/headers/stdio.h line 30 column 1
+WARNING: no definition for external symbol stderr declared at file /esbmc-vfs/libc/headers/stdio.h line 31 column 1
+WARNING: no definition for external symbol program_invocation_name declared at file /usr/include/errno.h line 45 column 1
+WARNING: no definition for external symbol program_invocation_short_name declared at file /usr/include/errno.h line 46 column 1
+WARNING: no definition for external symbol errno declared at file /esbmc-vfs/libc/library/stdlib.c line 21 column 1
+Generating GOTO Program
+GOTO program creation time: 0.431s
+GOTO program processing time: 0.015s
+Starting Bounded Model Checking
+Symex completed in: 0.007s (360 assignments)
+Caching time: 0.000s (removed 0 assertions)
+Slicing time: 0.000s (removed 255 assignments)
+Generated 201 VCC(s), 65 remaining after simplification (105 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.001s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 289.726s
+BMC program time: 289.739s
+
+** Results:
+../../../project/src/common/time_util.h
+  PASSED       [global.arithmetic-overflow.1]          line  14  arithmetic overflow on mul
+./../../../project/src/common/time_util.cc, function CivilFromDays
+  PASSED       [CivilFromDays.arithmetic-overflow.1]   line  22  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.2]   line  23  arithmetic overflow on div
+  PASSED       [CivilFromDays.arithmetic-overflow.3]   line  23  arithmetic overflow on sub
+  PASSED       [CivilFromDays.arithmetic-overflow.4]   line  24  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.5]   line  24  arithmetic overflow on sub
+  PASSED       [CivilFromDays.arithmetic-overflow.6]   line  25  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.7]   line  25  arithmetic overflow on div [!overflow("/", doe, 1460)]
+  PASSED       [CivilFromDays.arithmetic-overflow.8]   line  25  arithmetic overflow on div [!overflow("/", doe, 36524)]
+  PASSED       [CivilFromDays.arithmetic-overflow.9]   line  25  arithmetic overflow on div [!overflow("/", doe, 146096)]
+  PASSED       [CivilFromDays.arithmetic-overflow.10]  line  25  arithmetic overflow on div [!overflow("/", (doe - doe / 1460 + doe / 36524) - doe / 146096, 365)]
+  PASSED       [CivilFromDays.arithmetic-overflow.11]  line  25  arithmetic overflow on sub [!overflow("-", doe, doe / 1460)]
+  PASSED       [CivilFromDays.arithmetic-overflow.12]  line  25  arithmetic overflow on sub [!overflow("-", doe - doe / 1460 + doe / 36524, doe / 146096)]
+  PASSED       [CivilFromDays.arithmetic-overflow.13]  line  26  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.14]  line  26  arithmetic overflow on div [!overflow("/", yoe, 4)]
+  PASSED       [CivilFromDays.arithmetic-overflow.15]  line  26  arithmetic overflow on div [!overflow("/", yoe, 100)]
+  PASSED       [CivilFromDays.arithmetic-overflow.16]  line  26  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.17]  line  26  arithmetic overflow on sub [!overflow("-", 365 * yoe + yoe / 4, yoe / 100)]
+  PASSED       [CivilFromDays.arithmetic-overflow.18]  line  26  arithmetic overflow on sub [!overflow("-", doe, (365 * yoe + yoe / 4) - yoe / 100)]
+  PASSED       [CivilFromDays.arithmetic-overflow.19]  line  27  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.20]  line  27  arithmetic overflow on div
+  PASSED       [CivilFromDays.arithmetic-overflow.21]  line  27  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.22]  line  28  arithmetic overflow on add [!overflow("+", 153 * mp, 2)]
+  PASSED       [CivilFromDays.arithmetic-overflow.23]  line  28  arithmetic overflow on add [!overflow("+", doy - (153 * mp + 2) / 5, 1)]
+  PASSED       [CivilFromDays.arithmetic-overflow.24]  line  28  arithmetic overflow on div
+  PASSED       [CivilFromDays.arithmetic-overflow.25]  line  28  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.26]  line  28  arithmetic overflow on sub
+  PASSED       [CivilFromDays.object-out-of-bounds.1]  line  28  dereference failure: Access to object out of bounds
+  PASSED       [CivilFromDays.assertion.1]             line  28  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [CivilFromDays.arithmetic-overflow.27]  line  29  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.28]  line  29  arithmetic overflow on sub
+  PASSED       [CivilFromDays.object-out-of-bounds.2]  line  29  dereference failure: Access to object out of bounds
+  PASSED       [CivilFromDays.assertion.2]             line  29  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [CivilFromDays.arithmetic-overflow.29]  line  30  arithmetic overflow on add [!overflow("+", yoe, era * 400)]
+  PASSED       [CivilFromDays.arithmetic-overflow.30]  line  30  arithmetic overflow on add [!overflow("+", yoe + era * 400, (signed long int)(*month::2 <= 2 ? 1 : 0))]
+  PASSED       [CivilFromDays.arithmetic-overflow.31]  line  30  arithmetic overflow on mul
+  PASSED       [CivilFromDays.object-out-of-bounds.3]  line  30  dereference failure: Access to object out of bounds
+  PASSED       [CivilFromDays.assertion.3]             line  30  dereference failure: Incorrect alignment when accessing data object
+./../../../project/src/common/time_util.cc, function DaysFromCivil
+  PASSED       [DaysFromCivil.arithmetic-overflow.1]   line  13  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.2]   line  14  arithmetic overflow on div
+  PASSED       [DaysFromCivil.arithmetic-overflow.3]   line  14  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.4]   line  15  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.5]   line  15  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.6]   line  16  arithmetic overflow on add [!overflow("+", month::1, month::1 > 2 ? -3 : 9)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.7]   line  16  arithmetic overflow on add [!overflow("+", 153 * (month::1 + (month::1 > 2 ? -3 : 9)), 2)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.8]   line  16  arithmetic overflow on add [!overflow("+", (153 * (month::1 + (month::1 > 2 ? -3 : 9)) + 2) / 5, day::2)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.9]   line  16  arithmetic overflow on div
+  PASSED       [DaysFromCivil.arithmetic-overflow.10]  line  16  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.11]  line  16  arithmetic overflow on neg
+  PASSED       [DaysFromCivil.arithmetic-overflow.12]  line  16  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.13]  line  17  arithmetic overflow on add [!overflow("+", yoe * 365, yoe / 4)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.14]  line  17  arithmetic overflow on add [!overflow("+", (yoe * 365 + yoe / 4) - yoe / 100, doy)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.15]  line  17  arithmetic overflow on div [!overflow("/", yoe, 4)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.16]  line  17  arithmetic overflow on div [!overflow("/", yoe, 100)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.17]  line  17  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.18]  line  17  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.19]  line  18  arithmetic overflow on add
+  PASSED       [DaysFromCivil.arithmetic-overflow.20]  line  18  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.21]  line  18  arithmetic overflow on sub
+./../../../project/src/common/time_util.cc, function FloorDiv
+  PASSED       [FloorDiv.arithmetic-overflow.1]        line  35  arithmetic overflow on div
+  PASSED       [FloorDiv.division-by-zero.1]           line  35  division by zero
+  PASSED       [FloorDiv.arithmetic-overflow.2]        line  36  arithmetic overflow on modulus
+  PASSED       [FloorDiv.division-by-zero.2]           line  36  division by zero
+  PASSED       [FloorDiv.arithmetic-overflow.3]        line  36  arithmetic overflow on sub
+./../../../project/src/common/time_util.cc, function WeekdayName
+  PASSED       [WeekdayName.arithmetic-overflow.1]     line  91  arithmetic overflow on add [!overflow("+", days, 4)]
+  PASSED       [WeekdayName.arithmetic-overflow.2]     line  91  arithmetic overflow on add [!overflow("+", (days + 4) % 7, 7)]
+  PASSED       [WeekdayName.arithmetic-overflow.3]     line  91  arithmetic overflow on modulus [!overflow("mod", days + 4, 7)]
+  PASSED       [WeekdayName.arithmetic-overflow.4]     line  91  arithmetic overflow on modulus [!overflow("mod", (days + 4) % 7 + 7, 7)]
+  PASSED       [WeekdayName.array-bounds-violated.1]   line  92  array bounds violated: array `kNames' lower bound
+  PASSED       [WeekdayName.array-bounds-violated.2]   line  92  array bounds violated: array `kNames' upper bound
+/esbmc-vfs/cpp/ios, function ios
+  PASSED       [ios.object-out-of-bounds.1]            line 175  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.1]                       line 175  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios.object-out-of-bounds.2]            line 176  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.2]                       line 176  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ios, function ios_base
+  PASSED       [ios_base.object-out-of-bounds.1]       line 218  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.1]                  line 218  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.2]       line 219  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.2]                  line 219  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.3]       line 220  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.3]                  line 220  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.4]       line 222  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.4]                  line 222  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.5]       line 223  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.5]                  line 223  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/istream, function istream
+  PASSED       [istream.object-out-of-bounds.1]        line  38  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.1]                   line  38  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [istream.object-out-of-bounds.2]        line  40  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.2]                   line  40  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ostream, function ostream
+  PASSED       [ostream.object-out-of-bounds.1]        line  33  dereference failure: Access to object out of bounds
+  PASSED       [ostream.assertion.1]                   line  33  dereference failure: Incorrect alignment when accessing data object
+time_harness.cc, function main
+  PASSED       [main.assertion.1]                      line  15  assertion name != nullptr
+  PASSED       [main.assertion.2]                      line  22  assertion y2 == y && m2 == m && d2 == d
+/esbmc-vfs/cpp/string
+  PASSED       [global.arithmetic-overflow.2]          line  38  arithmetic overflow on neg
+
+** 0 of 93 properties failed, 93 passed
+
+VERIFICATION SUCCESSFUL
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit=0

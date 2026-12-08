@@ -1,0 +1,102 @@
+== injected_null: esbmc --unwind 8 --no-unwinding-assertions
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing injected_null.cc
+Converting
+WARNING: no definition for external symbol stdin declared at file /esbmc-vfs/libc/headers/stdio.h line 29 column 1
+WARNING: no definition for external symbol stdout declared at file /esbmc-vfs/libc/headers/stdio.h line 30 column 1
+WARNING: no definition for external symbol stderr declared at file /esbmc-vfs/libc/headers/stdio.h line 31 column 1
+WARNING: no definition for external symbol program_invocation_name declared at file /usr/include/errno.h line 45 column 1
+WARNING: no definition for external symbol program_invocation_short_name declared at file /usr/include/errno.h line 46 column 1
+WARNING: no definition for external symbol errno declared at file /esbmc-vfs/libc/library/stdlib.c line 21 column 1
+Generating GOTO Program
+GOTO program creation time: 0.402s
+GOTO program processing time: 0.014s
+Starting Bounded Model Checking
+Unwinding loop 28 iteration 1   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Unwinding loop 28 iteration 2   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Unwinding loop 28 iteration 3   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Unwinding loop 28 iteration 4   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Unwinding loop 28 iteration 5   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Unwinding loop 28 iteration 6   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Unwinding loop 28 iteration 7   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Not unwinding loop 28 iteration 8   file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+Symex completed in: 0.015s (364 assignments)
+Caching time: 0.000s (removed 0 assertions)
+Slicing time: 0.001s (removed 268 assignments)
+Generated 259 VCC(s), 74 remaining after simplification (96 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.002s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.116s
+Building error trace
+
+[Counterexample]
+
+
+State 1 file ./../../injected/project/src/common/time_util.cc line 37 column 3 function FloorDiv thread 0
+----------------------------------------------------
+  quotient = 1125899906842622 (00000000 00000011 11111111 11111111 11111111 11111111 11111111 11111110)
+
+State 2 file ./../../injected/project/src/common/time_util.cc line 97 column 3 function WeekdayName thread 0
+----------------------------------------------------
+  days = 1125899906842622 (00000000 00000011 11111111 11111111 11111111 11111111 11111111 11111110)
+
+State 3 file ./../../injected/project/src/common/time_util.cc line 98 column 3 function WeekdayName thread 0
+----------------------------------------------------
+  index = 6 (00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000110)
+
+State 6 file ./../../injected/project/src/common/time_util.cc line 99 column 3 function WeekdayName thread 0
+----------------------------------------------------
+  name = 0
+
+State 9 file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen thread 0
+----------------------------------------------------
+Violated property:
+  file /esbmc-vfs/libc/library/string.c line 93 column 3 function strlen
+  dereference failure: NULL pointer
+  CWE: CWE-476
+
+
+** Results:
+./../../injected/project/src/common/time_util.cc, function FloorDiv
+  PASSED       [FloorDiv.division-by-zero.1]          line  37  division by zero
+  PASSED       [FloorDiv.division-by-zero.2]          line  38  division by zero
+./../../injected/project/src/common/time_util.cc, function WeekdayName
+  NOT CHECKED  [WeekdayName.array-bounds-violated.1]  line  99  array bounds violated: array `kNames' lower bound
+  NOT CHECKED  [WeekdayName.array-bounds-violated.2]  line  99  array bounds violated: array `kNames' upper bound
+/esbmc-vfs/cpp/ios, function ios
+  PASSED       [ios.object-out-of-bounds.1]           line 175  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.1]                      line 175  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios.object-out-of-bounds.2]           line 176  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.2]                      line 176  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ios, function ios_base
+  PASSED       [ios_base.object-out-of-bounds.1]      line 218  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.1]                 line 218  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.2]      line 219  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.2]                 line 219  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.3]      line 220  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.3]                 line 220  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.4]      line 222  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.4]                 line 222  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.5]      line 223  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.5]                 line 223  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/istream, function istream
+  PASSED       [istream.object-out-of-bounds.1]       line  38  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.1]                  line  38  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [istream.object-out-of-bounds.2]       line  40  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.2]                  line  40  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ostream, function ostream
+  PASSED       [ostream.object-out-of-bounds.1]       line  33  dereference failure: Access to object out of bounds
+  PASSED       [ostream.assertion.1]                  line  33  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/libc/library/string.c, function strlen
+  PASSED       [strlen.assertion.1]                   line  93  dereference failure: Incorrect alignment when accessing data object
+  FAILED       [strlen.null-pointer-dereference.1]    line  93  dereference failure: NULL pointer
+  NOT CHECKED  [strlen.array-bounds-violated.1]       line  93  dereference failure: array bounds violated
+
+** 1 of 27 properties failed, 23 passed, 3 not checked
+   (this mode stops at the first violation; use --multi-property for a verdict on every property)
+
+VERIFICATION FAILED
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit=1

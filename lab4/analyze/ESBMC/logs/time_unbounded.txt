@@ -1,0 +1,389 @@
+== time_unbounded: esbmc --overflow-check --unwind 8 --no-unwinding-assertions --multi-property
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing time_unbounded.cc
+Converting
+WARNING: no definition for external symbol stdin declared at file /esbmc-vfs/libc/headers/stdio.h line 29 column 1
+WARNING: no definition for external symbol stdout declared at file /esbmc-vfs/libc/headers/stdio.h line 30 column 1
+WARNING: no definition for external symbol stderr declared at file /esbmc-vfs/libc/headers/stdio.h line 31 column 1
+WARNING: no definition for external symbol program_invocation_name declared at file /usr/include/errno.h line 45 column 1
+WARNING: no definition for external symbol program_invocation_short_name declared at file /usr/include/errno.h line 46 column 1
+WARNING: no definition for external symbol errno declared at file /esbmc-vfs/libc/library/stdlib.c line 21 column 1
+Generating GOTO Program
+GOTO program creation time: 0.344s
+GOTO program processing time: 0.012s
+Starting Bounded Model Checking
+Symex completed in: 0.004s (302 assignments)
+Caching time: 0.000s (removed 0 assertions)
+Slicing time: 0.000s (removed 250 assignments)
+Generated 146 VCC(s), 27 remaining after simplification (52 assignments)
+No solver specified; defaulting to bitwuzla
+Slicing time: 0.000s (removed 24 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on neg at file /esbmc-vfs/cpp/string line 38 column 3' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 24 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on mul at file ../../../project/src/common/time_util.h line 14 column 1' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 16 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on sub at file ./../../../project/src/common/time_util.cc line 13 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.001s
+
+[Counterexample]
+
+
+State 1 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  y = -2147483648 (10000000 00000000 00000000 00000000)
+
+State 2 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  m = 0 (00000000 00000000 00000000 00000000)
+
+State 3 file ./../../../project/src/common/time_util.cc line 13 column 3 function DaysFromCivil thread 0
+----------------------------------------------------
+Violated property:
+  file ./../../../project/src/common/time_util.cc line 13 column 3 function DaysFromCivil
+  arithmetic overflow on sub
+  CWE: CWE-190, CWE-191
+  !overflow("-", year::0, month::1 <= 2 ? 1 : 0)
+
+Slicing time: 0.000s (removed 15 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on sub at file ./../../../project/src/common/time_util.cc line 14 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+
+[Counterexample]
+
+
+State 1 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  y = -2147483249 (10000000 00000000 00000001 10001111)
+
+State 2 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  m = 0 (00000000 00000000 00000000 00000000)
+
+State 3 file ./../../../project/src/common/time_util.cc line 13 column 3 function DaysFromCivil thread 0
+----------------------------------------------------
+  year::0 = -2147483250 (10000000 00000000 00000001 10001110)
+
+State 4 file ./../../../project/src/common/time_util.cc line 14 column 3 function DaysFromCivil thread 0
+----------------------------------------------------
+Violated property:
+  file ./../../../project/src/common/time_util.cc line 14 column 3 function DaysFromCivil
+  arithmetic overflow on sub
+  CWE: CWE-190, CWE-191
+  !(year::0 >= 0) => !overflow("-", year::0, 399)
+
+Slicing time: 0.000s (removed 15 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on div at file ./../../../project/src/common/time_util.cc line 14 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 14 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on mul at file ./../../../project/src/common/time_util.cc line 15 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.007s
+Slicing time: 0.000s (removed 14 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on sub at file ./../../../project/src/common/time_util.cc line 15 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.010s
+Slicing time: 0.000s (removed 20 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on neg at file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 20 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.001s
+Slicing time: 0.000s (removed 20 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on mul at file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.001s
+
+[Counterexample]
+
+
+State 1 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  m = 16777221 (00000001 00000000 00000000 00000101)
+
+State 2 file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil thread 0
+----------------------------------------------------
+Violated property:
+  file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil
+  arithmetic overflow on mul
+  CWE: CWE-190, CWE-191
+  !overflow("*", 153, month::1 + (month::1 > 2 ? -3 : 9))
+
+Slicing time: 0.000s (removed 20 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.001s
+
+[Counterexample]
+
+
+State 1 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  m = -687756210 (11010111 00000001 10101100 01001110)
+
+State 2 file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil thread 0
+----------------------------------------------------
+Violated property:
+  file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil
+  arithmetic overflow on add
+  CWE: CWE-190, CWE-191
+  !overflow("+", 153 * (month::1 + (month::1 > 2 ? -3 : 9)), 2)
+
+Slicing time: 0.000s (removed 20 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on div at file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 16 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.003s
+
+[Counterexample]
+
+
+State 1 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  m = -1 (11111111 11111111 11111111 11111111)
+
+State 2 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  d = 2147483647 (01111111 11111111 11111111 11111111)
+
+State 3 file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil thread 0
+----------------------------------------------------
+Violated property:
+  file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil
+  arithmetic overflow on add
+  CWE: CWE-190, CWE-191
+  !overflow("+", (153 * (month::1 + (month::1 > 2 ? -3 : 9)) + 2) / 5, day::2)
+
+Slicing time: 0.000s (removed 16 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on sub at file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.003s
+
+[Counterexample]
+
+
+State 1 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  m = 0 (00000000 00000000 00000000 00000000)
+
+State 2 file time_unbounded.cc line 8 column 3 function main thread 0
+----------------------------------------------------
+  d = 2147483373 (01111111 11111111 11111110 11101101)
+
+State 3 file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil thread 0
+----------------------------------------------------
+Violated property:
+  file ./../../../project/src/common/time_util.cc line 16 column 3 function DaysFromCivil
+  arithmetic overflow on sub
+  CWE: CWE-190, CWE-191
+  !overflow("-", (153 * (month::1 + (month::1 > 2 ? -3 : 9)) + 2) / 5 + day::2, 1)
+
+Slicing time: 0.000s (removed 13 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on mul at file ./../../../project/src/common/time_util.cc line 17 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.039s
+Slicing time: 0.000s (removed 13 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on div at file ./../../../project/src/common/time_util.cc line 17 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 13 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 17 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.050s
+Slicing time: 0.000s (removed 13 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on div at file ./../../../project/src/common/time_util.cc line 17 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.000s
+Slicing time: 0.000s (removed 13 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on sub at file ./../../../project/src/common/time_util.cc line 17 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.051s
+Slicing time: 0.000s (removed 8 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 17 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.591s
+Slicing time: 0.000s (removed 14 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on mul at file ./../../../project/src/common/time_util.cc line 18 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.012s
+Slicing time: 0.000s (removed 7 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 18 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.481s
+Slicing time: 0.000s (removed 7 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on sub at file ./../../../project/src/common/time_util.cc line 18 column 3 function DaysFromCivil' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.752s
+Slicing time: 0.000s (removed 6 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on mul at file ./../../../project/src/common/time_util.cc line 64 column 3 function MakeTime' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.587s
+Slicing time: 0.000s (removed 21 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on mul at file ./../../../project/src/common/time_util.cc line 64 column 3 function MakeTime' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.003s
+Slicing time: 0.001s (removed 3 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 64 column 3 function MakeTime' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.245s
+Slicing time: 0.000s (removed 0 assignments)
+No solver specified; defaulting to bitwuzla
+Solving claim 'arithmetic overflow on add at file ./../../../project/src/common/time_util.cc line 64 column 3 function MakeTime' with solver Bitwuzla 0.9.0
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.712s
+BMC program time: 3.701s
+
+** Results:
+../../../project/src/common/time_util.h
+  PASSED       [global.arithmetic-overflow.1]          line  14  arithmetic overflow on mul
+./../../../project/src/common/time_util.cc, function DaysFromCivil
+  FAILED       [DaysFromCivil.arithmetic-overflow.1]   line  13  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.2]   line  14  arithmetic overflow on div
+  FAILED       [DaysFromCivil.arithmetic-overflow.3]   line  14  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.4]   line  15  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.5]   line  15  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.6]   line  16  arithmetic overflow on add [!overflow("+", month::1, month::1 > 2 ? -3 : 9)]
+  FAILED       [DaysFromCivil.arithmetic-overflow.7]   line  16  arithmetic overflow on add [!overflow("+", 153 * (month::1 + (month::1 > 2 ? -3 : 9)), 2)]
+  FAILED       [DaysFromCivil.arithmetic-overflow.8]   line  16  arithmetic overflow on add [!overflow("+", (153 * (month::1 + (month::1 > 2 ? -3 : 9)) + 2) / 5, day::2)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.9]   line  16  arithmetic overflow on div
+  FAILED       [DaysFromCivil.arithmetic-overflow.10]  line  16  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.11]  line  16  arithmetic overflow on neg
+  FAILED       [DaysFromCivil.arithmetic-overflow.12]  line  16  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.13]  line  17  arithmetic overflow on add [!overflow("+", yoe * 365, yoe / 4)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.14]  line  17  arithmetic overflow on add [!overflow("+", (yoe * 365 + yoe / 4) - yoe / 100, doy)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.15]  line  17  arithmetic overflow on div [!overflow("/", yoe, 4)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.16]  line  17  arithmetic overflow on div [!overflow("/", yoe, 100)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.17]  line  17  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.18]  line  17  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.19]  line  18  arithmetic overflow on add
+  PASSED       [DaysFromCivil.arithmetic-overflow.20]  line  18  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.21]  line  18  arithmetic overflow on sub
+./../../../project/src/common/time_util.cc, function MakeTime
+  PASSED       [MakeTime.arithmetic-overflow.1]        line  64  arithmetic overflow on add [!overflow("+", return_value$_DaysFromCivil$1 * kMinutesPerDay, (signed long int)hour::3 * kMinutesPerHour)]
+  PASSED       [MakeTime.arithmetic-overflow.2]        line  64  arithmetic overflow on add [!overflow("+", return_value$_DaysFromCivil$1 * kMinutesPerDay + (signed long int)hour::3 * kMinutesPerHour, (signed long int)minute::4)]
+  PASSED       [MakeTime.arithmetic-overflow.3]        line  64  arithmetic overflow on mul [!overflow("*", return_value$_DaysFromCivil$1, kMinutesPerDay)]
+  PASSED       [MakeTime.arithmetic-overflow.4]        line  64  arithmetic overflow on mul [!overflow("*", (signed long int)hour::3, kMinutesPerHour)]
+/esbmc-vfs/cpp/ios, function ios
+  PASSED       [ios.object-out-of-bounds.1]            line 175  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.1]                       line 175  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios.object-out-of-bounds.2]            line 176  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.2]                       line 176  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ios, function ios_base
+  PASSED       [ios_base.object-out-of-bounds.1]       line 218  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.1]                  line 218  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.2]       line 219  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.2]                  line 219  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.3]       line 220  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.3]                  line 220  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.4]       line 222  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.4]                  line 222  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.5]       line 223  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.5]                  line 223  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/istream, function istream
+  PASSED       [istream.object-out-of-bounds.1]        line  38  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.1]                   line  38  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [istream.object-out-of-bounds.2]        line  40  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.2]                   line  40  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ostream, function ostream
+  PASSED       [ostream.object-out-of-bounds.1]        line  33  dereference failure: Access to object out of bounds
+  PASSED       [ostream.assertion.1]                   line  33  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/string
+  PASSED       [global.arithmetic-overflow.2]          line  38  arithmetic overflow on neg
+
+** 6 of 47 properties failed, 41 passed
+Solver: Bitwuzla 0.9.0 • Decision procedure total time: 3.589s • Avg: 0.076s/property
+
+VERIFICATION FAILED
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit=1

@@ -1,0 +1,23 @@
+{
+  "1": {
+    "CWE": "CWE-672",
+    "name": "accessMoved: Access of moved variable 'pending_'",
+    "File": "project/src/net/connection.cc",
+    "Line": 133,
+    "At": "Connection::ApplyUpdates"
+  },
+  "2": {
+    "CWE": "CWE-570",
+    "name": "knownConditionTrueFalse: Condition '!error.empty()' is always false",
+    "File": "project/src/ui/screens_manage.cc",
+    "Line": 144,
+    "At": "App::BuildDraft"
+  },
+  "3": {
+    "CWE": "CWE-0",
+    "name": "syntaxError: syntax error",
+    "File": "project/tests/integration_test.cc",
+    "Line": 142,
+    "At": "TEST_F(OnlineTest, CreateReviewAndRegisterAcrossClients)"
+  }
+}

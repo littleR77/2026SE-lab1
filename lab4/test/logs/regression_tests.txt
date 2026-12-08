@@ -1,0 +1,15 @@
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from RegressionTest
+[ RUN      ] RegressionTest.ChangeRequestRejectsStartInThePast
+[       OK ] RegressionTest.ChangeRequestRejectsStartInThePast (0 ms)
+[ RUN      ] RegressionTest.ParseRejectsDanglingReferences
+[       OK ] RegressionTest.ParseRejectsDanglingReferences (0 ms)
+[ RUN      ] RegressionTest.CancelSkipsRegistrationWithMissingSession
+[       OK ] RegressionTest.CancelSkipsRegistrationWithMissingSession (0 ms)
+[----------] 3 tests from RegressionTest (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (1 ms total)
+[  PASSED  ] 3 tests.

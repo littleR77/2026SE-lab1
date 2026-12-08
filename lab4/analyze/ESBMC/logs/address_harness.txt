@@ -1,0 +1,25 @@
+== address_harness: esbmc --unwind 10 --no-unwinding-assertions
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing address_harness.cc
+In file included from address_harness.cc:5:
+./../../../project/src/net/socket.cc:127:31: error: use of undeclared identifier 'SO_ERROR'
+  127 |     getsockopt(s, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&failed),
+      |                               ^~~~~~~~
+./../../../project/src/net/socket.cc:164:17: error: use of undeclared identifier 'SOMAXCONN'
+  164 |       listen(s, SOMAXCONN) != 0) {
+      |                 ^~~~~~~~~
+./../../../project/src/net/socket.cc:179:13: error: use of undeclared identifier 'INET6_ADDRSTRLEN'
+  179 |   char text[INET6_ADDRSTRLEN] = "";
+      |             ^~~~~~~~~~~~~~~~
+./../../../project/src/net/socket.cc:200:40: error: use of undeclared identifier 'SO_RCVTIMEO'
+  200 |   setsockopt(Raw(handle_), SOL_SOCKET, SO_RCVTIMEO,
+      |                                        ^~~~~~~~~~~
+./../../../project/src/net/socket.cc:202:40: error: use of undeclared identifier 'SO_SNDTIMEO'
+  202 |   setsockopt(Raw(handle_), SOL_SOCKET, SO_SNDTIMEO,
+      |                                        ^~~~~~~~~~~
+./../../../project/src/net/socket.cc:246:52: error: no member named 'pop_back' in 'std::basic_string<char>'
+  246 |   while (!text.empty() && text.back() == ' ') text.pop_back();
+      |                                               ~~~~ ^
+ERROR: PARSING ERROR
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit=6

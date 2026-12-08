@@ -1,0 +1,10 @@
+run_time          : 900
+execs_done        : 9720107
+execs_per_sec     : 10800.00
+corpus_count      : 2031
+bitmap_cvg        : 24.37%
+saved_crashes     : 0
+saved_hangs       : 0
+edges_found       : 2975
+total_edges       : 12206
+afl_version       : ++4.09c

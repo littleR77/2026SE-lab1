@@ -1,0 +1,37 @@
+{
+  "1": {
+    "CWE": "CWE-570",
+    "name": "knownConditionTrueFalse: Condition '!clickable' is always false",
+    "File": "project/src/ui/screens_public.cc",
+    "Line": 96,
+    "At": "Stars"
+  },
+  "2": {
+    "CWE": "CWE-398",
+    "name": "uselessCallsSubstr: Ineffective call of function 'substr' because a prefix of the string is assigned to itself",
+    "File": "project/src/net/socket.cc",
+    "Line": 257,
+    "At": "SplitAddress"
+  },
+  "3": {
+    "CWE": "CWE-401",
+    "name": "[注入缺陷] memleak: Memory leak: buffer",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 77,
+    "At": "FormatTime"
+  },
+  "4": {
+    "CWE": "CWE-415",
+    "name": "[注入缺陷] doubleFree: Memory pointed to by 'scratch' is freed twice.",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 123,
+    "At": "ParseTime"
+  },
+  "5": {
+    "CWE": "CWE-476",
+    "name": "[注入缺陷] nullPointer: Possible null pointer dereference: name",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 100,
+    "At": "WeekdayName"
+  }
+}

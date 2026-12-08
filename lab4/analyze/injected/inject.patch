@@ -1,0 +1,77 @@
+diff -ru a/project/src/common/time_util.cc b/project/src/common/time_util.cc
+--- a/project/src/common/time_util.cc	2026-12-08 16:37:48.107407500 +0900
++++ b/project/src/common/time_util.cc	2026-12-08 16:37:48.299792400 +0900
+@@ -2,6 +2,8 @@
+ #include "common/time_util.h"
+ 
+ #include <cstdio>
++#include <cstdlib>
++#include <cstring>
+ #include <ctime>
+ #include <string>
+ 
+@@ -70,10 +72,15 @@
+   const int64_t minutes = time - days * kMinutesPerDay;
+   int year = 0, month = 0, day = 0;
+   CivilFromDays(days, &year, &month, &day);
+-  char buffer[32];
+-  snprintf(buffer, sizeof(buffer), "%04d-%02d-%02d %02d:%02d", year, month,
++  char* buffer = new char[32];
++  if (year < 0 || year > 9999) {
++    return "0000-00-00 00:00";  // 注入：此分支忘记 delete[] buffer
++  }
++  snprintf(buffer, 32, "%04d-%02d-%02d %02d:%02d", year, month,
+            day, static_cast<int>(minutes / 60), static_cast<int>(minutes % 60));
+-  return buffer;
++  std::string text = buffer;
++  delete[] buffer;
++  return text;
+ }
+ 
+ std::string FormatShort(Time time) {
+@@ -89,24 +96,31 @@
+   // 1970-01-01 是周四。
+   const int64_t days = FloorDiv(time, kMinutesPerDay);
+   const int64_t index = ((days + 4) % 7 + 7) % 7;
+-  return kNames[index];
++  const char* name = index < 6 ? kNames[index] : nullptr;  // 注入：应为 < 7
++  if (std::strlen(name) == 0) return "";
++  return name;
+ }
+ 
+ bool ParseTime(const std::string& text, Time* out) {
++  char* scratch = static_cast<char*>(std::malloc(text.size() + 1));
++  if (scratch == nullptr) return false;
++  std::memcpy(scratch, text.c_str(), text.size() + 1);
+   size_t pos = 0;
+   int year = 0, month = 0, day = 0, hour = 0, minute = 0;
+   if (!ReadNumber(text, &pos, 4, &year) || !Expect(text, &pos, '-') ||
+       !ReadNumber(text, &pos, 2, &month) || !Expect(text, &pos, '-') ||
+       !ReadNumber(text, &pos, 2, &day)) {
++    std::free(scratch);
+     return false;
+   }
+   if (pos < text.size()) {
+     if (!Expect(text, &pos, ' ') || !ReadNumber(text, &pos, 2, &hour) ||
+         !Expect(text, &pos, ':') || !ReadNumber(text, &pos, 2, &minute) ||
+         pos != text.size()) {
+-      return false;
++      std::free(scratch);  // 注入：释放后忘记 return
+     }
+   }
++  std::free(scratch);
+   if (month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59) {
+     return false;
+   }
+diff -ru a/project/src/service/scheduler.cc b/project/src/service/scheduler.cc
+--- a/project/src/service/scheduler.cc	2026-12-08 16:37:48.133549100 +0900
++++ b/project/src/service/scheduler.cc	2026-12-08 16:37:48.299792400 +0900
+@@ -15,7 +15,7 @@
+   const Time now = clock_->Now();
+   for (EventSession& session : store_->data().sessions) {
+     const Activity* activity = store_->FindActivity(session.activity_id);
+-    if (activity == nullptr || session.cancelled ||
++    if (session.cancelled ||  // 注入：删去了 activity == nullptr 检查
+         activity->status != ActivityStatus::kPublished) {
+       continue;
+     }

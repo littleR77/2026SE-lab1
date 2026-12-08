@@ -1,0 +1,17 @@
+[通过] 北京时间
+  FAILED /mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/core_test.cc:596: reopened.version() > v1 + 1
+--
+[通过] 两个客户端同时抢票
+共 196 项检查，失败 1 项
+[通过] 北京时间
+  FAILED /mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/core_test.cc:596: reopened.version() > v1 + 1
+--
+[通过] 两个客户端同时抢票
+共 196 项检查，失败 1 项
+[通过] 北京时间
+  FAILED /mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/core_test.cc:596: reopened.version() > v1 + 1
+--
+[通过] 两个客户端同时抢票
+共 196 项检查，失败 1 项
+[  PASSED  ] 7 tests.
+[  PASSED  ] 15 tests.

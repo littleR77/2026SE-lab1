@@ -1,0 +1,121 @@
+# 校园活动票务系统的持续集成配置（GitHub Actions）。
+# 使用时把本文件放在仓库根目录的 .github/workflows/ci.yml；
+# 仓库中实验四的代码位于 lab4/project，测试数据位于 lab4/test。
+name: CI
+
+# 触发条件：推送到 main 分支、向 main 发起拉取请求，或在 Actions 页面手动运行。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# 只需要读取仓库内容。
+permissions:
+  contents: read
+
+env:
+  PROJECT_DIR: lab4/project   # CMake 工程目录
+  TEST_DIR: lab4/test         # 测试脚本、模糊测试的崩溃输入
+  BUILD_DIR: build-ci         # 构建目录（相对仓库根目录）
+
+jobs:
+  # 任务一：编译、运行全部测试并统计覆盖率。
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      # 取出代码。
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 安装编译器、CMake、GTest、gcovr 和 Cppcheck。
+      # 客户端界面依赖 Win32 和 DirectX 11，Linux 上不编译，
+      # CMakeLists.txt 中只在 WIN32 下添加 ticketing_app。
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libgtest-dev gcovr cppcheck
+          pipx install cpplint==2.0.2   # 与本地使用的版本一致；GitHub 的 Ubuntu 镜像预装了 pipx
+
+      # 代码风格检查（Google C++ 风格，配置见 CPPLINT.cfg）。
+      - name: Lint (cpplint)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: cpplint --recursive --quiet src tests
+
+      # 静态分析：只把 warning 和 error 级别的报告当作失败。
+      # accessMoved 是已确认的误报（见 analyze/CppCheck/false_positive.json），
+      # 移动之后紧接着调用了 clear()，不需要处理。
+      - name: Static analysis (Cppcheck)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          cppcheck --enable=warning --std=c++17 --language=c++ -I src \
+            --suppress=missingIncludeSystem \
+            --suppress=accessMoved:src/net/connection.cc \
+            --inline-suppr --error-exitcode=1 --quiet src
+
+      # 打开覆盖率统计（--coverage）后用 Debug 方式编译。
+      - name: Configure
+        run: >
+          cmake -S "$PROJECT_DIR" -B "$BUILD_DIR"
+          -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+
+      - name: Build
+        run: cmake --build "$BUILD_DIR" -j "$(nproc)"
+
+      # 运行四组测试：core_test（自带框架的 196 项检查）、
+      # unit_tests、integration_tests、regression_tests（GTest）。
+      # 集成测试会在本机 48100 起的端口上启动服务器。
+      - name: Test
+        working-directory: ${{ env.BUILD_DIR }}
+        run: ctest --output-on-failure
+
+      # 生成覆盖率报告（不含界面层和 main.cc），并在日志中打印摘要。
+      - name: Coverage report
+        run: |
+          mkdir -p coverage
+          gcovr -r "$PROJECT_DIR" --object-directory "$BUILD_DIR" \
+            --filter "$PROJECT_DIR/src/" \
+            --exclude "$PROJECT_DIR/src/ui/" --exclude "$PROJECT_DIR/src/main\.cc" \
+            --html-details coverage/index.html --txt coverage/summary.txt \
+            --print-summary
+
+      # 把覆盖率报告作为构建产物上传，可在本次运行的页面下载。
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+
+  # 任务二：用 AddressSanitizer 版本重放模糊测试找到的崩溃输入，
+  # 确认修复后的代码不会再崩溃（防止缺陷回归）。
+  fuzz-regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang
+        run: sudo apt-get update && sudo apt-get install -y clang
+
+      # 与 test/fuzz/build_fuzz.sh 中的复现版本相同：普通 clang++ 加 ASan/UBSan。
+      - name: Build replay binary
+        run: |
+          clang++ -std=c++17 -O1 -g -fsanitize=address,undefined \
+            -fno-sanitize-recover=undefined -I "$PROJECT_DIR/src" \
+            "$PROJECT_DIR"/src/common/*.cc "$PROJECT_DIR"/src/data/*.cc \
+            "$PROJECT_DIR"/src/domain/*.cc "$PROJECT_DIR"/src/service/*.cc \
+            "$PROJECT_DIR/tests/fuzz/fuzz_store.cc" -o fuzz_store_repro
+
+      # 逐个运行崩溃输入和种子文件，任何一个出错都让任务失败。
+      - name: Replay crash inputs
+        run: |
+          status=0
+          for f in "$TEST_DIR"/fuzz/crashes/* "$TEST_DIR"/fuzz/seeds/*; do
+            if ./fuzz_store_repro "$f" > /dev/null 2> log.txt; then
+              echo "ok   $f"
+            else
+              echo "FAIL $f"; cat log.txt; status=1
+            fi
+          done
+          exit $status

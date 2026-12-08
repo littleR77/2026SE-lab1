@@ -1,0 +1,2 @@
+崩溃输入 155 个，按（类型 | 位置）归类：
+    155  runtime error: member access within null pointer of type 'const EventSession' | src/service/registration_service.cc:220:18

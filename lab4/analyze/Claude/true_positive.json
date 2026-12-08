@@ -1,0 +1,51 @@
+{
+  "1": {
+    "CWE": "CWE-476",
+    "name": "NULL Pointer Dereference: CancelScope 未检查 FindSession 的返回值，报名引用不存在的场次时崩溃",
+    "File": "project/src/service/registration_service.cc",
+    "Line": 220,
+    "At": "RegistrationService::CancelScope"
+  },
+  "2": {
+    "CWE": "CWE-20",
+    "name": "Improper Input Validation: 修改申请没有检查新开始时间是否晚于当前时间",
+    "File": "project/src/service/activity_service.cc",
+    "Line": 257,
+    "At": "ActivityService::RequestChange"
+  },
+  "3": {
+    "CWE": "CWE-838",
+    "name": "Inappropriate Encoding for Output Context: MessageBoxA 显示 UTF-8 字符串导致乱码",
+    "File": "project/src/main.cc",
+    "Line": 192,
+    "At": "Run"
+  },
+  "4": {
+    "CWE": "CWE-401",
+    "name": "[注入缺陷] Memory Leak: FormatTime 年份越界分支未释放 buffer",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 77,
+    "At": "FormatTime"
+  },
+  "5": {
+    "CWE": "CWE-415",
+    "name": "[注入缺陷] Double Free: ParseTime 释放 scratch 后未返回，函数末尾再次释放",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 123,
+    "At": "ParseTime"
+  },
+  "6": {
+    "CWE": "CWE-476",
+    "name": "[注入缺陷] NULL Pointer Dereference: index < 6 使周六得到空指针并被 strlen 解引用",
+    "File": "analyze/injected/project/src/common/time_util.cc",
+    "Line": 100,
+    "At": "WeekdayName"
+  },
+  "7": {
+    "CWE": "CWE-476",
+    "name": "[注入缺陷] NULL Pointer Dereference: 删去 activity 判空后解引用 activity->status",
+    "File": "analyze/injected/project/src/service/scheduler.cc",
+    "Line": 19,
+    "At": "Scheduler::RunDue"
+  }
+}

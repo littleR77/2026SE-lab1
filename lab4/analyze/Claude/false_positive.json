@@ -1,0 +1,16 @@
+{
+  "1": {
+    "CWE": "CWE-476",
+    "name": "NULL Pointer Dereference: ApproveChange 中 session/activity 未判空（实际已由 ChangeBlocker 保证非空）",
+    "File": "project/src/service/review_service.cc",
+    "Line": 77,
+    "At": "ReviewService::ApproveChange"
+  },
+  "2": {
+    "CWE": "CWE-125",
+    "name": "Out-of-bounds Read: FormatShort 中 text[2] 可能越界（FormatTime 输出至少 16 个字符，不会越界）",
+    "File": "project/src/common/time_util.cc",
+    "Line": 84,
+    "At": "FormatShort"
+  }
+}

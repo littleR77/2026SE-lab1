@@ -1,0 +1,23 @@
+{
+  "1": {
+    "CWE": "CWE-190",
+    "name": "arithmetic overflow on sub: year -= month <= 2 ? 1 : 0（year 为 INT_MIN 时）",
+    "File": "project/src/common/time_util.cc",
+    "Line": 13,
+    "At": "DaysFromCivil"
+  },
+  "2": {
+    "CWE": "CWE-190",
+    "name": "arithmetic overflow on sub: year - 399（year 接近 INT_MIN 时）",
+    "File": "project/src/common/time_util.cc",
+    "Line": 14,
+    "At": "DaysFromCivil"
+  },
+  "3": {
+    "CWE": "CWE-190",
+    "name": "arithmetic overflow on mul: 153 * (month + ...)（month 为极大值时）",
+    "File": "project/src/common/time_util.cc",
+    "Line": 16,
+    "At": "DaysFromCivil"
+  }
+}

@@ -1,0 +1,3 @@
+lines: 76.3% (2060 out of 2701)
+functions: 82.4% (243 out of 295)
+branches: 41.1% (2217 out of 5391)

@@ -1,0 +1,10 @@
+lab4/project/src/service/registration_service.cc:220:18: runtime error: member access within null pointer of type 'const EventSession'
+    #0 0x5781f21fc3c0 in ticketing::RegistrationService::CancelScope(long, long, long, std::string const&) lab4/project/src/service/registration_service.cc:220:18
+    #1 0x5781f215f737 in ticketing::ActivityService::CancelActivity(ticketing::Actor const&, long, std::string const&, ticketing::CancelImpact*) lab4/project/src/service/activity_service.cc:335:29
+    #2 0x5781f226b343 in (anonymous namespace)::RunOne(std::string const&) lab4/project/tests/fuzz/fuzz_store.cc:63:20
+    #3 0x5781f2269af1 in main lab4/project/tests/fuzz/fuzz_store.cc:100:3
+    #4 0x7da9c082a1c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #5 0x7da9c082a28a in __libc_start_main csu/../csu/libc-start.c:360:3
+    #6 0x5781f1fb07f4 in _start (/root/lab4-fuzz/fuzz_store_repro+0x1377f4) (BuildId: 27aa8af424f4af36488258d894b02dfd135dbf4e)
+
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior lab4/project/src/service/registration_service.cc:220:18 

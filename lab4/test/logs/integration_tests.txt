@@ -1,0 +1,52 @@
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from OnlineTest
+[ RUN      ] OnlineTest.CreateReviewAndRegisterAcrossClients
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48100.txt
+[2026-12-08 15:43] 开始在端口 48100 上等待客户端连接
+[2026-12-08 15:43] 127.0.0.1 上传修改；组织者 创建活动草稿 新讲座；组织者 提交审核 新讲座，数据版本 1839836992175660
+[2026-12-08 15:43] 127.0.0.1 上传修改；管理员 审核申办 新讲座，数据版本 1839836992175661
+[2026-12-08 15:43] 127.0.0.1 上传修改；alice 报名 报名 R-26，数据版本 1839836992175662
+[       OK ] OnlineTest.CreateReviewAndRegisterAcrossClients (504 ms)
+[ RUN      ] OnlineTest.LastTicketRaceHasOneWinner
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48101.txt
+[2026-12-08 15:43] 开始在端口 48101 上等待客户端连接
+[2026-12-08 15:43] 127.0.0.1 上传修改；alice 报名 报名 R-20，数据版本 1839836992692446
+[2026-12-08 15:43] 127.0.0.1 的修改基于旧数据，已让其重做
+[2026-12-08 15:43] 127.0.0.1 上传修改；bob 报名 报名 R-22，数据版本 1839836992692447
+[       OK ] OnlineTest.LastTicketRaceHasOneWinner (503 ms)
+[ RUN      ] OnlineTest.CancelPromotesWaitingAndNotifies
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48102.txt
+[2026-12-08 15:43] 开始在端口 48102 上等待客户端连接
+[2026-12-08 15:43] 127.0.0.1 上传修改；alice 报名 报名 R-20，数据版本 1839836993209258
+[2026-12-08 15:43] 127.0.0.1 上传修改；bob 报名 报名 R-22，数据版本 1839836993209259
+[2026-12-08 15:43] 127.0.0.1 的修改基于旧数据，已让其重做
+[2026-12-08 15:43] 127.0.0.1 上传修改；alice 退票 报名 R-20；系统 候补递补 报名 R-22，数据版本 1839836993209260
+[       OK ] OnlineTest.CancelPromotesWaitingAndNotifies (504 ms)
+[ RUN      ] OnlineTest.CheckinFromCheckerClient
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48103.txt
+[2026-12-08 15:43] 开始在端口 48103 上等待客户端连接
+[2026-12-08 15:43] 127.0.0.1 上传修改；alice 报名 报名 R-20，数据版本 1839836993724550
+[2026-12-08 15:43] 127.0.0.1 上传修改；检票员 检票 票 TK-7FDC-B214，数据版本 1839836993724551
+[2026-12-08 15:43] 127.0.0.1 上传修改；检票员 检票 票 TK-7FDC-B214，数据版本 1839836993724552
+[       OK ] OnlineTest.CheckinFromCheckerClient (503 ms)
+[ RUN      ] OnlineTest.ServerSchedulerEndsPastActivity
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48104.txt
+[2026-12-08 15:43] 开始在端口 48104 上等待客户端连接
+[       OK ] OnlineTest.ServerSchedulerEndsPastActivity (602 ms)
+[ RUN      ] OnlineTest.DisconnectRollsBackAndRecovers
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48105.txt
+[2026-12-08 15:43] 开始在端口 48105 上等待客户端连接
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48105.txt
+[2026-12-08 15:43] 开始在端口 48105 上等待客户端连接
+[2026-12-08 15:43] 127.0.0.1 上传修改；alice 收藏 集成测试音乐会，数据版本 1839836995371963
+[       OK ] OnlineTest.DisconnectRollsBackAndRecovers (1104 ms)
+[ RUN      ] OnlineTest.ServerRejectsMalformedUpload
+[2026-12-08 15:43] 读取数据文件 /home/littler/lab4-cov/integration_48106.txt
+[       OK ] OnlineTest.ServerRejectsMalformedUpload (1 ms)
+[----------] 7 tests from OnlineTest (3724 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (3725 ms total)
+[  PASSED  ] 7 tests.

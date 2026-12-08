@@ -1,0 +1,54 @@
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 15 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 10 tests from ParseTime
+[ RUN      ] ParseTime.AcceptsDateAndTime
+[       OK ] ParseTime.AcceptsDateAndTime (0 ms)
+[ RUN      ] ParseTime.DateOnlyMeansMidnight
+[       OK ] ParseTime.DateOnlyMeansMidnight (0 ms)
+[ RUN      ] ParseTime.LeapDayOnlyInLeapYears
+[       OK ] ParseTime.LeapDayOnlyInLeapYears (0 ms)
+[ RUN      ] ParseTime.MonthBounds
+[       OK ] ParseTime.MonthBounds (0 ms)
+[ RUN      ] ParseTime.DayBounds
+[       OK ] ParseTime.DayBounds (0 ms)
+[ RUN      ] ParseTime.HourAndMinuteBounds
+[       OK ] ParseTime.HourAndMinuteBounds (0 ms)
+[ RUN      ] ParseTime.RejectsWrongSeparators
+[       OK ] ParseTime.RejectsWrongSeparators (0 ms)
+[ RUN      ] ParseTime.RejectsWrongLength
+[       OK ] ParseTime.RejectsWrongLength (0 ms)
+[ RUN      ] ParseTime.RejectsNonDigits
+[       OK ] ParseTime.RejectsNonDigits (0 ms)
+[ RUN      ] ParseTime.RoundTripsWithFormatTime
+[       OK ] ParseTime.RoundTripsWithFormatTime (0 ms)
+[----------] 10 tests from ParseTime (0 ms total)
+
+[----------] 1 test from FormatTime
+[ RUN      ] FormatTime.FormatsBeforeAndAfterEpoch
+[       OK ] FormatTime.FormatsBeforeAndAfterEpoch (0 ms)
+[----------] 1 test from FormatTime (0 ms total)
+
+[----------] 1 test from FormatShort
+[ RUN      ] FormatShort.DropsYearAndUsesSlash
+[       OK ] FormatShort.DropsYearAndUsesSlash (0 ms)
+[----------] 1 test from FormatShort (0 ms total)
+
+[----------] 1 test from WeekdayName
+[ RUN      ] WeekdayName.KnownDates
+[       OK ] WeekdayName.KnownDates (0 ms)
+[----------] 1 test from WeekdayName (0 ms total)
+
+[----------] 1 test from ChinaNow
+[ RUN      ] ChinaNow.IsUtcPlusEightHours
+[       OK ] ChinaNow.IsUtcPlusEightHours (0 ms)
+[----------] 1 test from ChinaNow (0 ms total)
+
+[----------] 1 test from Clock
+[ RUN      ] Clock.SetAndAdvance
+[       OK ] Clock.SetAndAdvance (0 ms)
+[----------] 1 test from Clock (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 15 tests from 6 test suites ran. (0 ms total)
+[  PASSED  ] 15 tests.

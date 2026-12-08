@@ -1,0 +1,35 @@
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from RegressionTest
+[ RUN      ] RegressionTest.ChangeRequestRejectsStartInThePast
+/mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/regression_test.cc:70: Failure
+Value of: status.ok()
+  Actual: true
+Expected: false
+
+/mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/regression_test.cc:77: Failure
+Value of: sys_.activities.RequestChange(org_, change, nullptr).ok()
+  Actual: false
+Expected: true
+
+[  FAILED  ] RegressionTest.ChangeRequestRejectsStartInThePast (0 ms)
+[ RUN      ] RegressionTest.ParseRejectsDanglingReferences
+/mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/regression_test.cc:103: Failure
+Value of: parsed.Parse(bad).ok()
+  Actual: true
+Expected: false
+
+/mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/regression_test.cc:107: Failure
+Value of: parsed.Parse(bad_session).ok()
+  Actual: true
+Expected: false
+
+/mnt/r/hw/sw-lab/.claude/worktrees/lab2-requirements-5b74fc/lab4/project/tests/regression_test.cc:111: Failure
+Value of: parsed.Parse(bad_role).ok()
+  Actual: true
+Expected: false
+
+[  FAILED  ] RegressionTest.ParseRejectsDanglingReferences (0 ms)
+[ RUN      ] RegressionTest.CancelSkipsRegistrationWithMissingSession
+exit=139

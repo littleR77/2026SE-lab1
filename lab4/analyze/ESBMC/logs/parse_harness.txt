@@ -1,0 +1,219 @@
+== parse_harness: esbmc --overflow-check --unwind 20 --no-unwinding-assertions
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing parse_harness.cc
+Converting
+WARNING: no definition for external symbol stdin declared at file /esbmc-vfs/libc/headers/stdio.h line 29 column 1
+WARNING: no definition for external symbol stdout declared at file /esbmc-vfs/libc/headers/stdio.h line 30 column 1
+WARNING: no definition for external symbol stderr declared at file /esbmc-vfs/libc/headers/stdio.h line 31 column 1
+WARNING: no definition for external symbol program_invocation_name declared at file /usr/include/errno.h line 45 column 1
+WARNING: no definition for external symbol program_invocation_short_name declared at file /usr/include/errno.h line 46 column 1
+WARNING: no definition for external symbol errno declared at file /esbmc-vfs/libc/library/stdlib.c line 21 column 1
+Generating GOTO Program
+GOTO program creation time: 0.438s
+Summarised 1 array loop(s)
+GOTO program processing time: 0.016s
+Starting Bounded Model Checking
+Unwinding loop 70 iteration 1   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 2   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 3   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 4   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 5   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 6   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 7   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 8   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 9   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 10   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 11   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 12   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 13   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 14   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 15   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 70 iteration 16   file /esbmc-vfs/cpp/string line 1136 column 3 function basic_string
+Unwinding loop 74 iteration 1   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 2   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 3   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 4   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 1   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 2   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 1   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 2   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 1   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 2   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 1   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Unwinding loop 74 iteration 2   file ./../../../project/src/common/time_util.cc line 45 column 3 function ReadNumber
+Symex completed in: 0.031s (1085 assignments)
+Caching time: 0.001s (removed 0 assertions)
+Slicing time: 0.002s (removed 571 assignments)
+Generated 775 VCC(s), 212 remaining after simplification (514 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.005s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 89.984s
+BMC program time: 90.026s
+
+** Results:
+../../../project/src/common/time_util.h
+  PASSED       [global.arithmetic-overflow.1]                   line   14  arithmetic overflow on mul
+./../../../project/src/common/time_util.cc, function CivilFromDays
+  PASSED       [CivilFromDays.arithmetic-overflow.1]            line   22  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.2]            line   23  arithmetic overflow on div
+  PASSED       [CivilFromDays.arithmetic-overflow.3]            line   23  arithmetic overflow on sub
+  PASSED       [CivilFromDays.arithmetic-overflow.4]            line   24  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.5]            line   24  arithmetic overflow on sub
+  PASSED       [CivilFromDays.arithmetic-overflow.6]            line   25  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.7]            line   25  arithmetic overflow on div [!overflow("/", doe, 1460)]
+  PASSED       [CivilFromDays.arithmetic-overflow.8]            line   25  arithmetic overflow on div [!overflow("/", doe, 36524)]
+  PASSED       [CivilFromDays.arithmetic-overflow.9]            line   25  arithmetic overflow on div [!overflow("/", doe, 146096)]
+  PASSED       [CivilFromDays.arithmetic-overflow.10]           line   25  arithmetic overflow on div [!overflow("/", (doe - doe / 1460 + doe / 36524) - doe / 146096, 365)]
+  PASSED       [CivilFromDays.arithmetic-overflow.11]           line   25  arithmetic overflow on sub [!overflow("-", doe, doe / 1460)]
+  PASSED       [CivilFromDays.arithmetic-overflow.12]           line   25  arithmetic overflow on sub [!overflow("-", doe - doe / 1460 + doe / 36524, doe / 146096)]
+  PASSED       [CivilFromDays.arithmetic-overflow.13]           line   26  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.14]           line   26  arithmetic overflow on div [!overflow("/", yoe, 4)]
+  PASSED       [CivilFromDays.arithmetic-overflow.15]           line   26  arithmetic overflow on div [!overflow("/", yoe, 100)]
+  PASSED       [CivilFromDays.arithmetic-overflow.16]           line   26  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.17]           line   26  arithmetic overflow on sub [!overflow("-", 365 * yoe + yoe / 4, yoe / 100)]
+  PASSED       [CivilFromDays.arithmetic-overflow.18]           line   26  arithmetic overflow on sub [!overflow("-", doe, (365 * yoe + yoe / 4) - yoe / 100)]
+  PASSED       [CivilFromDays.arithmetic-overflow.19]           line   27  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.20]           line   27  arithmetic overflow on div
+  PASSED       [CivilFromDays.arithmetic-overflow.21]           line   27  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.22]           line   28  arithmetic overflow on add [!overflow("+", 153 * mp, 2)]
+  PASSED       [CivilFromDays.arithmetic-overflow.23]           line   28  arithmetic overflow on add [!overflow("+", doy - (153 * mp + 2) / 5, 1)]
+  PASSED       [CivilFromDays.arithmetic-overflow.24]           line   28  arithmetic overflow on div
+  PASSED       [CivilFromDays.arithmetic-overflow.25]           line   28  arithmetic overflow on mul
+  PASSED       [CivilFromDays.arithmetic-overflow.26]           line   28  arithmetic overflow on sub
+  PASSED       [CivilFromDays.object-out-of-bounds.1]           line   28  dereference failure: Access to object out of bounds
+  PASSED       [CivilFromDays.assertion.1]                      line   28  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [CivilFromDays.arithmetic-overflow.27]           line   29  arithmetic overflow on add
+  PASSED       [CivilFromDays.arithmetic-overflow.28]           line   29  arithmetic overflow on sub
+  PASSED       [CivilFromDays.object-out-of-bounds.2]           line   29  dereference failure: Access to object out of bounds
+  PASSED       [CivilFromDays.assertion.2]                      line   29  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [CivilFromDays.arithmetic-overflow.29]           line   30  arithmetic overflow on add [!overflow("+", yoe, era * 400)]
+  PASSED       [CivilFromDays.arithmetic-overflow.30]           line   30  arithmetic overflow on add [!overflow("+", yoe + era * 400, (signed long int)(*month::2 <= 2 ? 1 : 0))]
+  PASSED       [CivilFromDays.arithmetic-overflow.31]           line   30  arithmetic overflow on mul
+  PASSED       [CivilFromDays.object-out-of-bounds.3]           line   30  dereference failure: Access to object out of bounds
+  PASSED       [CivilFromDays.assertion.3]                      line   30  dereference failure: Incorrect alignment when accessing data object
+./../../../project/src/common/time_util.cc, function DaysFromCivil
+  PASSED       [DaysFromCivil.arithmetic-overflow.1]            line   13  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.2]            line   14  arithmetic overflow on div
+  PASSED       [DaysFromCivil.arithmetic-overflow.3]            line   14  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.4]            line   15  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.5]            line   15  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.6]            line   16  arithmetic overflow on add [!overflow("+", month::1, month::1 > 2 ? -3 : 9)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.7]            line   16  arithmetic overflow on add [!overflow("+", 153 * (month::1 + (month::1 > 2 ? -3 : 9)), 2)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.8]            line   16  arithmetic overflow on add [!overflow("+", (153 * (month::1 + (month::1 > 2 ? -3 : 9)) + 2) / 5, day::2)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.9]            line   16  arithmetic overflow on div
+  PASSED       [DaysFromCivil.arithmetic-overflow.10]           line   16  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.11]           line   16  arithmetic overflow on neg
+  PASSED       [DaysFromCivil.arithmetic-overflow.12]           line   16  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.13]           line   17  arithmetic overflow on add [!overflow("+", yoe * 365, yoe / 4)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.14]           line   17  arithmetic overflow on add [!overflow("+", (yoe * 365 + yoe / 4) - yoe / 100, doy)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.15]           line   17  arithmetic overflow on div [!overflow("/", yoe, 4)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.16]           line   17  arithmetic overflow on div [!overflow("/", yoe, 100)]
+  PASSED       [DaysFromCivil.arithmetic-overflow.17]           line   17  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.18]           line   17  arithmetic overflow on sub
+  PASSED       [DaysFromCivil.arithmetic-overflow.19]           line   18  arithmetic overflow on add
+  PASSED       [DaysFromCivil.arithmetic-overflow.20]           line   18  arithmetic overflow on mul
+  PASSED       [DaysFromCivil.arithmetic-overflow.21]           line   18  arithmetic overflow on sub
+./../../../project/src/common/time_util.cc, function Expect
+  PASSED       [Expect.object-out-of-bounds.1]                  line   56  dereference failure: Access to object out of bounds
+  PASSED       [Expect.assertion.1]                             line   56  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [Expect.array-bounds-violated.1]                 line   56  dereference failure: array bounds violated
+  PASSED       [Expect.object-out-of-bounds.2]                  line   56  dereference failure: Access to object out of bounds
+  PASSED       [Expect.assertion.2]                             line   56  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [Expect.object-out-of-bounds.3]                  line   57  dereference failure: Access to object out of bounds
+  PASSED       [Expect.assertion.3]                             line   57  dereference failure: Incorrect alignment when accessing data object
+./../../../project/src/common/time_util.cc, function FloorDiv
+  PASSED       [FloorDiv.arithmetic-overflow.1]                 line   35  arithmetic overflow on div
+  PASSED       [FloorDiv.division-by-zero.1]                    line   35  division by zero
+  PASSED       [FloorDiv.arithmetic-overflow.2]                 line   36  arithmetic overflow on modulus
+  PASSED       [FloorDiv.division-by-zero.2]                    line   36  division by zero
+  PASSED       [FloorDiv.arithmetic-overflow.3]                 line   36  arithmetic overflow on sub
+./../../../project/src/common/time_util.cc, function MakeTime
+  PASSED       [MakeTime.arithmetic-overflow.1]                 line   64  arithmetic overflow on add [!overflow("+", return_value$_DaysFromCivil$1 * kMinutesPerDay, (signed long int)hour::3 * kMinutesPerHour)]
+  PASSED       [MakeTime.arithmetic-overflow.2]                 line   64  arithmetic overflow on add [!overflow("+", return_value$_DaysFromCivil$1 * kMinutesPerDay + (signed long int)hour::3 * kMinutesPerHour, (signed long int)minute::4)]
+  PASSED       [MakeTime.arithmetic-overflow.3]                 line   64  arithmetic overflow on mul [!overflow("*", return_value$_DaysFromCivil$1, kMinutesPerDay)]
+  PASSED       [MakeTime.arithmetic-overflow.4]                 line   64  arithmetic overflow on mul [!overflow("*", (signed long int)hour::3, kMinutesPerHour)]
+./../../../project/src/common/time_util.cc, function ParseTime
+  PASSED       [ParseTime.object-out-of-bounds.1]               line  118  dereference failure: Access to object out of bounds
+  PASSED       [ParseTime.assertion.1]                          line  118  dereference failure: Incorrect alignment when accessing data object
+./../../../project/src/common/time_util.cc, function ReadNumber
+  PASSED       [ReadNumber.object-out-of-bounds.1]              line   43  dereference failure: Access to object out of bounds
+  PASSED       [ReadNumber.assertion.1]                         line   43  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ReadNumber.object-out-of-bounds.2]              line   46  dereference failure: Access to object out of bounds
+  PASSED       [ReadNumber.assertion.2]                         line   46  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ReadNumber.array-bounds-violated.1]             line   46  dereference failure: array bounds violated
+  PASSED       [ReadNumber.object-out-of-bounds.3]              line   46  dereference failure: Access to object out of bounds
+  PASSED       [ReadNumber.assertion.3]                         line   46  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ReadNumber.arithmetic-overflow.1]               line   48  arithmetic overflow on add
+  PASSED       [ReadNumber.arithmetic-overflow.2]               line   48  arithmetic overflow on mul
+  PASSED       [ReadNumber.arithmetic-overflow.3]               line   48  arithmetic overflow on sub
+  PASSED       [ReadNumber.object-out-of-bounds.4]              line   50  dereference failure: Access to object out of bounds
+  PASSED       [ReadNumber.assertion.4]                         line   50  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ReadNumber.object-out-of-bounds.5]              line   51  dereference failure: Access to object out of bounds
+  PASSED       [ReadNumber.assertion.5]                         line   51  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ios, function ios
+  PASSED       [ios.object-out-of-bounds.1]                     line  175  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.1]                                line  175  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios.object-out-of-bounds.2]                     line  176  dereference failure: Access to object out of bounds
+  PASSED       [ios.assertion.2]                                line  176  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ios, function ios_base
+  PASSED       [ios_base.object-out-of-bounds.1]                line  218  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.1]                           line  218  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.2]                line  219  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.2]                           line  219  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.3]                line  220  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.3]                           line  220  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.4]                line  222  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.4]                           line  222  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [ios_base.object-out-of-bounds.5]                line  223  dereference failure: Access to object out of bounds
+  PASSED       [ios_base.assertion.5]                           line  223  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/istream, function istream
+  PASSED       [istream.object-out-of-bounds.1]                 line   38  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.1]                            line   38  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [istream.object-out-of-bounds.2]                 line   40  dereference failure: Access to object out of bounds
+  PASSED       [istream.assertion.2]                            line   40  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/ostream, function ostream
+  PASSED       [ostream.object-out-of-bounds.1]                 line   33  dereference failure: Access to object out of bounds
+  PASSED       [ostream.assertion.1]                            line   33  dereference failure: Incorrect alignment when accessing data object
+parse_harness.cc, function main
+  PASSED       [main.array-bounds-violated.1]                   line   12  array bounds violated: array `buffer' lower bound
+  PASSED       [main.array-bounds-violated.2]                   line   12  array bounds violated: array `buffer' upper bound
+  PASSED       [main.arithmetic-overflow.1]                     line   17  arithmetic overflow on mul
+  PASSED       [main.arithmetic-overflow.2]                     line   17  arithmetic overflow on sub
+  PASSED       [main.assertion.1]                               line   20  assertion m >= 1 && m <= 12
+  PASSED       [main.assertion.2]                               line   21  assertion d >= 1 && d <= 31
+  PASSED       [main.arithmetic-overflow.3]                     line   22  arithmetic overflow on mul
+  PASSED       [main.assertion.3]                               line   22  assertion minutes >= 0 && minutes < 24 * 60
+/esbmc-vfs/cpp/string
+  PASSED       [global.arithmetic-overflow.2]                   line   38  arithmetic overflow on neg
+/esbmc-vfs/cpp/string, function basic_string
+  PASSED       [basic_string.assertion.1]                       line 1129  basic_string<CharT, Traits, Alloc> invalid
+  PASSED       [basic_string.assertion.2]                       line 1138  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [basic_string.array-bounds-violated.1]           line 1138  dereference failure: array bounds violated
+  PASSED       [basic_string.array-bounds-violated.2]           line 1140  array bounds violated: array lower bound
+  PASSED       [basic_string.array-bounds-violated.3]           line 1140  array bounds violated: array upper bound
+  PASSED       [basic_string.object-out-of-bounds.1]            line 1140  dereference failure: Access to object out of bounds
+  PASSED       [basic_string.assertion.3]                       line 1140  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [basic_string.array-bounds-violated.4]           line 1140  dereference failure: array bounds violated
+  PASSED       [basic_string.array-bounds-violated.5]           line 1143  array bounds violated: array lower bound
+  PASSED       [basic_string.array-bounds-violated.6]           line 1143  array bounds violated: array upper bound
+  PASSED       [basic_string.object-out-of-bounds.2]            line 1143  dereference failure: Access to object out of bounds
+  PASSED       [basic_string.assertion.4]                       line 1143  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [basic_string.object-out-of-bounds.3]            line 1144  dereference failure: Access to object out of bounds
+  PASSED       [basic_string.assertion.5]                       line 1144  dereference failure: Incorrect alignment when accessing data object
+/esbmc-vfs/cpp/string, function operator[]
+  PASSED       [operator[].assertion.1]                         line 1427  Error! Invalid access memory area
+  PASSED       [operator[].object-out-of-bounds.1]              line 1427  dereference failure: Access to object out of bounds
+  PASSED       [operator[].assertion.2]                         line 1427  dereference failure: Incorrect alignment when accessing data object
+  PASSED       [operator[].pointer-arithmetic-out-of-bounds.1]  line 1428  pointer arithmetic out of bounds: array lower bound
+  PASSED       [operator[].pointer-arithmetic-out-of-bounds.2]  line 1428  pointer arithmetic out of bounds: array upper bound
+/esbmc-vfs/cpp/string, function size
+  PASSED       [size.object-out-of-bounds.1]                    line 1713  dereference failure: Access to object out of bounds
+  PASSED       [size.assertion.1]                               line 1713  dereference failure: Incorrect alignment when accessing data object
+
+** 0 of 141 properties failed, 141 passed
+
+VERIFICATION SUCCESSFUL
+ESBMC version 8.8.0 64-bit x86_64 linux
+exit=0

@@ -1,0 +1,7 @@
+# 模糊测试的种子和崩溃输入按原样保存，不做换行转换
+test/fuzz/seeds/** -text
+test/fuzz/crashes/** -text
+test/fuzz/minimal_crash.txt -text
+# 脚本在 Linux 上运行，统一使用 LF
+*.sh text eol=lf
+*.yml text eol=lf

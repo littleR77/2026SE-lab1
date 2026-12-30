@@ -1,0 +1,52 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.37kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/coursejudge/cc:debian13
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 147B done
+#4 DONE 0.0s
+
+#5 [stage-1 1/3] FROM docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
+#5 resolve docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d 0.0s done
+#5 CACHED
+
+#6 [build 1/4] FROM docker.io/coursejudge/cc:debian13@sha256:34b998254c1d811da2f1253a33a837eafb872a3b7e76c44cb13583603a7b1986
+#6 resolve docker.io/coursejudge/cc:debian13@sha256:34b998254c1d811da2f1253a33a837eafb872a3b7e76c44cb13583603a7b1986 0.0s done
+#6 DONE 0.0s
+
+#7 [build 2/4] WORKDIR /build
+#7 CACHED
+
+#8 [internal] load build context
+#8 transferring context: 286.20kB done
+#8 DONE 0.0s
+
+#9 [build 3/4] COPY src/ ./src/
+#9 DONE 0.0s
+
+#10 [stage-1 2/3] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser  && mkdir -p /data  && chown appuser:appuser /data
+#10 DONE 0.1s
+
+#11 [build 4/4] RUN mkdir obj  && find src/common src/domain src/data src/service src/http src/api       src/net/socket.cc -name '*.cc'     | xargs -P 2 -I{} sh -c       'g++ -std=c++17 -O2 -Isrc -c "$1" -o "obj/$(basename "$1" .cc).o"' _ {}  && g++ -static-libstdc++ -static-libgcc obj/*.o -o ticketing_api
+#11 DONE 7.0s
+
+#12 [stage-1 3/3] COPY --from=build /build/ticketing_api /usr/local/bin/ticketing_api
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.1s done
+#13 exporting manifest sha256:bc1a43c58e2f3a5cbcf018dbc5a73567908c2459288b7f59c95685486ccd7c0b done
+#13 exporting config sha256:d19219669ed061dcee32d357ff6c13083a782c152ae1b5761fcab97545e9dbdb done
+#13 exporting attestation manifest sha256:ccab617c3a541adf2675ab2491b574802e1df55b6077a76015a151f9ae955d07 0.0s done
+#13 exporting manifest list sha256:df1758f528482a2b6fde75772e009421052084f551684c8b8de6c88b692a91fe done
+#13 naming to docker.io/library/lab5:local done
+#13 unpacking to docker.io/library/lab5:local 0.0s done
+#13 DONE 0.2s

@@ -1,0 +1,146 @@
+
+━━━ 1. 空库初始化与登录 ━━━
+[1] 空库就绪，尚未初始化  一致
+  操作  GET /v1/ready
+  预期  200  "initialized":false
+  实际  200  {"ready":true,"contract":"common-v1","project":"events","initialized":false}
+[2] 令牌错误时不能初始化  一致
+  操作  POST /v1/bootstrap  身份：错误的令牌  {"username":"course_admin","password":"********"}
+  预期  401  UNAUTHENTICATED
+  实际  401  {"code":"UNAUTHENTICATED","message":"缺少初始化令牌，或初始化令牌不正确"}
+[3] 创建初始管理员  一致
+  操作  POST /v1/bootstrap  身份：初始化令牌  {"username":"course_admin","password":"********"}
+  预期  201  "role":"admin"
+  实际  201  {"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"}
+[4] 初始化完成  一致
+  操作  GET /v1/ready
+  预期  200  "initialized":true
+  实际  200  {"ready":true,"contract":"common-v1","project":"events","initialized":true}
+[5] 重复初始化  一致
+  操作  POST /v1/bootstrap  身份：初始化令牌  {"username":"another_admin","password":"********"}
+  预期  409  ALREADY_INITIALIZED
+  实际  409  {"code":"ALREADY_INITIALIZED","message":"平台已经初始化"}
+[6] 管理员登录  一致
+  操作  POST /v1/auth/login  {"username":"course_admin","password":"********"}
+  预期  200  "tokenType":"Bearer"
+  实际  200  {"accessToken":"********","tokenType":"Bearer","user":{"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"}}
+[7] 查询当前身份  一致
+  操作  GET /v1/me  身份：管理员
+  预期  200  "username":"course_admin"
+  实际  200  {"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"}
+[8] 核对三次返回的账号信息，五个字段应逐项相同  一致
+  创建  {"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"}
+  登录  {"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"}
+  查询  {"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"}
+
+━━━ 2. 普通账号与权限 ━━━
+[9] 注册普通账号  一致
+  操作  POST /v1/accounts  {"username":"lab_member","password":"********","displayName":"小雨"}
+  预期  201  "role":"participant"
+  实际  201  {"id":"U3","username":"lab_member","displayName":"小雨","role":"participant","status":"active"}
+[10] 再次注册相同的用户名  一致
+  操作  POST /v1/accounts  {"username":"lab_member","password":"********"}
+  预期  409  USERNAME_TAKEN
+  实际  409  {"code":"USERNAME_TAKEN","message":"该账号已被注册"}
+[11] 注册时自带管理员角色  一致
+  操作  POST /v1/accounts  {"username":"lab_other","password":"********","role":"admin"}
+  预期  422  INVALID_REQUEST
+  实际  422  {"code":"INVALID_REQUEST","message":"不接受的字段，本接口只接受约定的字段"}
+[12] 普通账号登录  一致
+  操作  POST /v1/auth/login  {"username":"lab_member","password":"********"}
+  预期  200  "role":"participant"
+  实际  200  {"accessToken":"********","tokenType":"Bearer","user":{"id":"U3","username":"lab_member","displayName":"小雨","role":"participant","status":"active"}}
+[13] 普通账号读取账号列表  一致
+  操作  GET /v1/accounts  身份：普通账号
+  预期  403  FORBIDDEN
+  实际  403  {"code":"FORBIDDEN","message":"只有管理员可以执行该操作"}
+[14] 管理员读取账号列表  一致
+  操作  GET /v1/accounts  身份：管理员
+  预期  200  "username":"lab_member"
+  实际  200  {"items":[{"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"},{"id":"U3","username":"lab_member","displayName":"小雨","role":"participant","status":"active"}]}
+[15] 普通账号登出  一致
+  操作  POST /v1/auth/logout  身份：普通账号
+  预期  204  （正文为空）
+  实际  204  （正文为空）
+[16] 登出后再用同一令牌  一致
+  操作  GET /v1/me  身份：普通账号
+  预期  401  UNAUTHENTICATED
+  实际  401  {"code":"UNAUTHENTICATED","message":"请先登录，或登录令牌已失效"}
+[17] 普通账号重新登录  一致
+  操作  POST /v1/auth/login  {"username":"lab_member","password":"********"}
+  预期  200  "role":"participant"
+  实际  200  {"accessToken":"********","tokenType":"Bearer","user":{"id":"U3","username":"lab_member","displayName":"小雨","role":"participant","status":"active"}}
+
+━━━ 3. 业务记录（票种）与权限 ━━━
+[18] 管理员新增一条 990 分的票种  一致
+  操作  POST /v1/item  身份：管理员  {"value":990}
+  预期  201  "id"
+  实际  201  {"id":"T7"}
+[19] 再新增一条 990 分  一致
+  操作  POST /v1/item  身份：管理员  {"value":990}
+  预期  201  "id"
+  实际  201  {"id":"T9"}
+[20] 普通账号查询列表，能看到两条  一致
+  操作  GET /v1/item  身份：普通账号
+  预期  200  {"items":[{"id":"T7","value":990},{"id":"T9","value":990}]}
+  实际  200  {"items":[{"id":"T7","value":990},{"id":"T9","value":990}]}
+[21] 普通账号改价被拒绝  一致
+  操作  PATCH /v1/item?id=T7  身份：普通账号  {"value":1200}
+  预期  403  FORBIDDEN
+  实际  403  {"code":"FORBIDDEN","message":"只有管理员可以执行该操作"}
+[22] 再查第一条，仍是原价  一致
+  操作  GET /v1/item?id=T7  身份：普通账号
+  预期  200  "value":990
+  实际  200  {"id":"T7","value":990}
+[23] 管理员提交相同的改价  一致
+  操作  PATCH /v1/item?id=T7  身份：管理员  {"value":1200}
+  预期  200  "value":1200
+  实际  200  {"id":"T7","value":1200}
+[24] 再查列表，只有第一条变了  一致
+  操作  GET /v1/item  身份：普通账号
+  预期  200  {"items":[{"id":"T7","value":1200},{"id":"T9","value":990}]}
+  实际  200  {"items":[{"id":"T7","value":1200},{"id":"T9","value":990}]}
+[25] 普通账号删除被拒绝  一致
+  操作  DELETE /v1/item?id=T9  身份：普通账号
+  预期  403  FORBIDDEN
+  实际  403  {"code":"FORBIDDEN","message":"只有管理员可以执行该操作"}
+[26] 管理员删除第二条  一致
+  操作  DELETE /v1/item?id=T9  身份：管理员
+  预期  204  （正文为空）
+  实际  204  （正文为空）
+[27] 再查第二条，已不存在  一致
+  操作  GET /v1/item?id=T9  身份：管理员
+  预期  404  NOT_FOUND
+  实际  404  {"code":"NOT_FOUND","message":"票种不存在或已删除"}
+[28] 列表中只剩第一条  一致
+  操作  GET /v1/item  身份：普通账号
+  预期  200  {"items":[{"id":"T7","value":1200}]}
+  实际  200  {"items":[{"id":"T7","value":1200}]}
+
+━━━ 4. 删除容器，用原数据卷重建 ━━━
+[29] 仍是已初始化  一致
+  操作  GET /v1/ready
+  预期  200  "initialized":true
+  实际  200  {"ready":true,"contract":"common-v1","project":"events","initialized":true}
+[30] 不能重复初始化  一致
+  操作  POST /v1/bootstrap  身份：初始化令牌  {"username":"another_admin","password":"********"}
+  预期  409  ALREADY_INITIALIZED
+  实际  409  {"code":"ALREADY_INITIALIZED","message":"平台已经初始化"}
+[31] 令牌只保存在内存中，重建后失效  一致
+  操作  GET /v1/me  身份：重建前的管理员令牌
+  预期  401  UNAUTHENTICATED
+  实际  401  {"code":"UNAUTHENTICATED","message":"请先登录，或登录令牌已失效"}
+[32] 原管理员登录，编号仍是 U1  一致
+  操作  POST /v1/auth/login  {"username":"course_admin","password":"********"}
+  预期  200  "id":"U1"
+  实际  200  {"accessToken":"********","tokenType":"Bearer","user":{"id":"U1","username":"course_admin","displayName":"课程业务管理员","role":"admin","status":"active"}}
+[33] 原普通账号登录，编号仍是 U3  一致
+  操作  POST /v1/auth/login  {"username":"lab_member","password":"********"}
+  预期  200  "id":"U3"
+  实际  200  {"accessToken":"********","tokenType":"Bearer","user":{"id":"U3","username":"lab_member","displayName":"小雨","role":"participant","status":"active"}}
+[34] 第一条仍为 1200，第二条仍已删除  一致
+  操作  GET /v1/item  身份：普通账号
+  预期  200  {"items":[{"id":"T7","value":1200}]}
+  实际  200  {"items":[{"id":"T7","value":1200}]}
+
+共 34 步，其中 0 步与预期不一致

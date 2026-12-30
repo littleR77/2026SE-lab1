@@ -1,0 +1,5 @@
+# 构建镜像只需要服务端源码，其余文件都不发送给 Docker。
+*
+!src/
+src/ui/
+src/main.cc

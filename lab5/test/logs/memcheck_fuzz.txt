@@ -1,0 +1,50 @@
+== http_tests（ASan + UBSan），2026-12-27 14:58
+[       OK ] TextTest.CountsUnicodeScalars (0 ms)
+[       OK ] TextTest.RejectsInvalidUtf8 (0 ms)
+[       OK ] JsonTest.KeepsTopLevelMembers (0 ms)
+[       OK ] JsonTest.DecodesEscapes (0 ms)
+[       OK ] JsonTest.RejectsMalformedText (0 ms)
+[       OK ] JsonTest.RejectsDuplicateNames (0 ms)
+[       OK ] JsonTest.ReportsNonObjects (0 ms)
+[       OK ] JsonTest.DeepNestingDoesNotOverflowStack (98 ms)
+[       OK ] JsonTest.ConvertsIntegersExactly (0 ms)
+[       OK ] JsonTest.QuotesText (0 ms)
+[       OK ] HttpParserTest.ParsesRequestWithoutBody (0 ms)
+[       OK ] HttpParserTest.ReadsBodies (0 ms)
+[       OK ] HttpParserTest.HandlesRequestTargets (0 ms)
+[       OK ] HttpParserTest.RejectsBadMessages (0 ms)
+[       OK ] HttpParserTest.LimitsSizes (5 ms)
+[       OK ] HttpParserTest.AsksForContinueOnce (0 ms)
+[       OK ] HttpMessageTest.ParsesQueries (0 ms)
+[       OK ] HttpMessageTest.SerializesResponses (0 ms)
+[  PASSED  ] 18 tests.
+
+== api_tests（ASan + UBSan），2026-12-27 14:58
+[       OK ] ApiTest.StartsEmptyAndInitializesOnce (17 ms)
+[       OK ] ApiTest.EmptyBootstrapTokenNeverMatches (5 ms)
+[       OK ] ApiTest.ValidatesRegistration (17 ms)
+[       OK ] ApiTest.ChecksMediaTypeAndJson (10 ms)
+[       OK ] ApiTest.ManagesLoginTokens (10 ms)
+[       OK ] ApiTest.UpdatesAccountAccess (21 ms)
+[       OK ] ApiTest.ListsAccountsInAsciiOrder (48 ms)
+[       OK ] ApiTest.ManagesItems (36 ms)
+[       OK ] ApiTest.ValidatesItemRequests (14 ms)
+[       OK ] ApiTest.HandlesUnknownPathsAndMethods (3 ms)
+[       OK ] ApiTest.KeepsDataAfterRestart (25 ms)
+[       OK ] ApiTest.RollsBackWhenDiskIsUnavailable (22 ms)
+[       OK ] ApiTest.DamagedFileIsNotOverwritten (5 ms)
+[       OK ] ApiTest.ItemsAreRealTicketTypes (16 ms)
+[       OK ] ApiTest.RecreatesDefaultSession (16 ms)
+[       OK ] DataFileTest.ReadsFilesFromEarlierLabs (0 ms)
+[       OK ] ServerTest.AnswersAndClosesConnection (31 ms)
+[       OK ] ServerTest.SendsContinueBeforeBody (34 ms)
+[       OK ] ServerTest.RejectsHugeBodyWithoutReset (32 ms)
+[       OK ] ServerTest.SlowClientsDoNotBlockOthers (36 ms)
+[       OK ] ServerTest.ConcurrentRegistrationHasOneWinner (585 ms)
+[  PASSED  ] 21 tests.
+
+== fuzz_api（libFuzzer + ASan + UBSan，4 个进程，60 秒），2026-12-27 14:59
+#6861176: cov: 7908 ft: 7165 corp: 571 exec/s: 33464 oom/timeout/crash: 0/0/0 time: 61s job: 19 dft_time: 0
+INFO: fuzzed for 61 seconds, wrapping up soon
+INFO: exiting: 0 time: 61s
+崩溃、超时或内存超限的样例：0 个

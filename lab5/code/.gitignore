@@ -1,0 +1,5 @@
+build/
+build-linux/
+# 本地运行产生的数据文件
+/*_data.txt
+/*_data.txt.tmp
